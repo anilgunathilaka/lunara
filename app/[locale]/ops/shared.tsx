@@ -26,6 +26,15 @@ const ERROR_CODES = [
   'phoneTaken',
   'planDates',
   'planMismatch',
+  'jacketMaterial',
+  'jacketNewMaterial',
+  'jacketName',
+  'jacketExists',
+  'jacketPhoto',
+  'jacketPhotoSize',
+  'jacketColour',
+  'jacketPrice',
+  'jacketStock',
 ] as const;
 
 /**

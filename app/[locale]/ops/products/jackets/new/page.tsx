@@ -6,6 +6,7 @@ import { createJacketAction } from '@/lib/ops/product-actions';
 import { productFormOptions } from '@/lib/ops/products';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatPriceLKR } from '@/lib/pricing/format';
+import { MAX_PHOTO_BYTES } from '@/lib/media/photos';
 import { OpsFlash, type OpsSearchParams } from '../../../shared';
 import { ShowWhen } from '../../../ShowWhen';
 
@@ -89,7 +90,12 @@ export default async function OpsNewJacketPage({
             <input id="colourName" name="colourName" className="input" required maxLength={40} placeholder={t('jacketDesignNameHint')} />
           </div>
           {/* The jacket is shown by its photograph, not a colour (founder decision 2026-11-14). */}
-          <JacketPhotoField label={t('jacketPhoto')} hint={t('jacketPhotoHint')} />
+          <JacketPhotoField
+            label={t('jacketPhoto')}
+            hint={t('jacketPhotoHint')}
+            maxBytes={MAX_PHOTO_BYTES}
+            messages={{ tooBig: t('jacketPhotoTooBig'), unreadable: t('jacketPhotoUnreadable'), working: t('jacketPhotoWorking') }}
+          />
         </fieldset>
 
         <fieldset>
