@@ -57,6 +57,31 @@ export function fillPlan(total: number, amounts: (number | null)[]): number[] | 
   return amounts.map((a) => a ?? shares.shift()!);
 }
 
+/**
+ * A plan shrunk to a lower total after a price drop (founder decision
+ * 2026-11-29). An even split stays an even split; otherwise the reduction
+ * comes off the last instalments first. No instalment goes below what has
+ * already been paid towards it (`covered`), nor below 1. Null when it can't.
+ */
+export function shrinkPlan(amounts: number[], covered: number[], newTotal: number): number[] | null {
+  const oldTotal = amounts.reduce((n, a) => n + a, 0);
+  if (newTotal > oldTotal || amounts.length === 0) return null;
+  if (JSON.stringify(amounts) === JSON.stringify(splitEvenly(oldTotal, amounts.length))) {
+    const even = splitEvenly(newTotal, amounts.length);
+    if (even.every((a, i) => a >= Math.max(1, covered[i] ?? 0))) return even;
+  }
+  const next = [...amounts];
+  let cut = oldTotal - newTotal;
+  for (let i = next.length - 1; i >= 0 && cut > 0; i -= 1) {
+    const take = Math.min(cut, next[i]! - Math.max(1, covered[i] ?? 0));
+    if (take > 0) {
+      next[i]! -= take;
+      cut -= take;
+    }
+  }
+  return cut === 0 ? next : null;
+}
+
 export type InstalmentState = 'paid' | 'partly' | 'due' | 'overdue';
 
 export type PlannedInstalment = { seq: number; dueDate: Date; amount: number };
