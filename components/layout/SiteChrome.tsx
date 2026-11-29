@@ -82,7 +82,7 @@ function SiteChromeInner({
         shop={{ href: '/shop', label: navLabels.shop, menu: FEATURES.headerMenus ? menus?.shop : undefined }}
         designYourOwn={FEATURES.designYourOwn ? { href: '/design-your-own', label: navLabels.designYourOwn } : undefined}
         jacketMaterial={FEATURES.jacketMaterialPage ? { href: '/jacket-material', label: navLabels.jacketMaterial } : undefined}
-        support={{ href: '/support', label: navLabels.support, menu: FEATURES.headerMenus ? menus?.support : undefined }}
+        support={FEATURES.supportInHeader ? { href: '/support', label: navLabels.support, menu: FEATURES.headerMenus ? menus?.support : undefined } : undefined}
         account={{ href: '/account/start', label: navLabels.account, text: navLabels.accountShort }}
         cartHref="/cart"
         cartLabel={navLabels.cart}
@@ -139,9 +139,11 @@ function SiteChromeInner({
               {navLabels.jacketMaterial}
             </Link>
           )}
-          <Link href="/support" className="site-header-link" onClick={() => setMenuOpen(false)}>
-            {navLabels.support}
-          </Link>
+          {FEATURES.supportInHeader && (
+            <Link href="/support" className="site-header-link" onClick={() => setMenuOpen(false)}>
+              {navLabels.support}
+            </Link>
+          )}
           <Link href="/account/start" className="site-header-link" onClick={() => setMenuOpen(false)}>
             {navLabels.accountShort}
           </Link>

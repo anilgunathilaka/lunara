@@ -28,7 +28,8 @@ export interface HeaderProps {
   designYourOwn?: HeaderNavItem;
   /** Omitted while the Jacket Material pages are switched off (lib/features.ts). */
   jacketMaterial?: HeaderNavItem;
-  support: HeaderNavItem;
+  /** Omitted while FEATURES.supportInHeader is off. */
+  support?: HeaderNavItem;
   /** Sign in / My orders; staff land in the operations panel (app/[locale]/account/start). */
   account?: HeaderNavItem;
   cartHref: string;
@@ -94,7 +95,7 @@ export function Header({
             </Link>
           )}
           {jacketMaterial && <NavItem href={jacketMaterial.href} label={jacketMaterial.label} menu={jacketMaterial.menu} />}
-          <NavItem href={support.href} label={support.label} menu={support.menu} />
+          {support && <NavItem href={support.href} label={support.label} menu={support.menu} />}
         </nav>
 
         <div className="site-header-actions">

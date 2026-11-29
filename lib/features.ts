@@ -28,6 +28,10 @@
  * its top bar (title, saree count, Sort by and the rule under it); the
  * title stays for screen readers and search engines, and the sarees show
  * in the default order. Switching it on restores the bar as built.
+ *
+ * supportInHeader: off for the launch (founder decision 2026-11-29). The
+ * header (desktop bar and the phone menu) has no Support link; the footer's
+ * support links and the /support page stay. Switching it on restores it.
  */
 export const FEATURES = {
   designYourOwn: false,
@@ -36,4 +40,5 @@ export const FEATURES = {
   jacketMaterialPage: false,
   headerMenus: false,
   shopHead: false,
+  supportInHeader: false,
 } as const;
