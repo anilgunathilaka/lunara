@@ -186,6 +186,13 @@
   --control-height-md: 44px;
   --control-height-lg: 52px;
 
+  /* Phone bottom bar (founder decision 2026-11-29): one floating pill; the
+     page shown opens into a lighter pill with its name. */
+  --mobile-nav-h: 64px;
+  --mobile-nav-dot: 44px;
+  --mobile-nav-emblem: 28px;
+  --mobile-nav-label-max: 112px;
+
   /* Icon / checkbox / radio visual sizing — docs/2-ui.md line "Size | 20px
      default, 24px for touch targets, 16px inline with text" and
      docs/3-components.md §2.2 (Checkbox, Radio both 20×20px visual). */

@@ -175,6 +175,7 @@
   },
   "layout": {
     "nav": {
+      "home": "Home",
       "shop": "Shop",
       "designYourOwn": "Design Your Own",
       "jacketMaterial": "Jacket Material",

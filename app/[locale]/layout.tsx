@@ -164,6 +164,7 @@ export default async function LocaleLayout({
           <SiteChrome
             languageLabels={languageLabels}
             navLabels={{
+              home: tNav('home'),
               shop: tNav('shop'),
               designYourOwn: tNav('designYourOwn'),
               jacketMaterial: tNav('jacketMaterial'),
