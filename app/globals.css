@@ -4551,6 +4551,38 @@ body {
   }
 }
 
+/* Office sales totals (founder decision 2026-11-29): label and amount rows in a card. */
+.ops-summary-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.ops-summary-list > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--lun-line);
+}
+.ops-summary-list > div:last-child {
+  border-bottom: 0;
+}
+.ops-summary-list dt {
+  font: var(--type-body-s) var(--font-body);
+  color: var(--lun-ink);
+}
+.ops-summary-list dd {
+  margin: 0;
+  font: var(--type-body-s) var(--font-body);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--lun-ink);
+}
+.ops-kpi-accent .ops-kpi-meta-light {
+  color: var(--lun-gold-pale);
+}
+
 /* Chart. */
 .ops-chart-plot {
   position: relative;

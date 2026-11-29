@@ -49,7 +49,114 @@ export async function officeSaleList(filter: OfficeFilter) {
         0,
       ),
       openSales: active.filter((r) => r.balance.outstanding > 0).length,
+      sold: active.reduce((n, r) => n + r.sale.total, 0),
+      soldSales: active.length,
+      received: active.reduce((n, r) => n + r.balance.paid, 0),
     },
+  };
+}
+
+/**
+ * Office sales totals (founder decision 2026-11-29): sold, received and
+ * still owed, and the same split by saree, by office, by payment method and
+ * by the month instalments fall due. Cancelled sales are left out
+ * throughout. Every figure is derived from the sales and their payments.
+ */
+export async function officeSummary() {
+  const today = todayInSriLanka();
+  const weekAhead = addDays(today, 7);
+  const sales = await getPrisma().officeSale.findMany({
+    relationLoadStrategy: 'join',
+    where: { status: 'active' },
+    include: { ...withMoney, lines: true },
+  });
+  const rows = sales.map((sale) => ({ sale, balance: balanceOf(sale.total, sale.instalments, sale.payments, today) }));
+  const owed = (b: { outstanding: number }) => Math.max(0, b.outstanding);
+  // Each saree under its current shop name (a sale keeps the name it had when saved).
+  const listingIds = [...new Set(sales.flatMap((s) => s.lines.map((l) => l.listingId)).filter((id): id is string => !!id))];
+  const listingName = new Map(
+    (await getPrisma().curatedListing.findMany({ where: { id: { in: listingIds } }, select: { id: true, name: true } })).map((l) => [l.id, l.name]),
+  );
+
+  type Group = { name: string; pieces: number; sales: number; sold: number; received: number; owed: number };
+  const add = (map: Map<string, Group>, key: string, name: string, part: Omit<Group, 'name'>) => {
+    const g = map.get(key) ?? { name, pieces: 0, sales: 0, sold: 0, received: 0, owed: 0 };
+    g.pieces += part.pieces;
+    g.sales += part.sales;
+    g.sold += part.sold;
+    g.received += part.received;
+    g.owed += part.owed;
+    map.set(key, g);
+  };
+
+  const bySaree = new Map<string, Group>();
+  const byOffice = new Map<string, Group & { customers: Set<string> }>();
+  const byMethod = new Map<string, { count: number; amount: number }>();
+  const byMonth = new Map<string, number>();
+  for (const { sale, balance } of rows) {
+    // A sale's money is shared across its lines by value, so the parts add up to the sale.
+    const lineValues = sale.lines.map((l) => l.unitPrice * l.quantity);
+    const linesTotal = lineValues.reduce((n, v) => n + v, 0) || 1;
+    sale.lines.forEach((line, i) => {
+      const share = lineValues[i]! / linesTotal;
+      add(bySaree, line.listingId ?? `jacket:${line.jacketColourwayId}`, (line.listingId && listingName.get(line.listingId)) || line.title, {
+        pieces: line.quantity,
+        sales: 1,
+        sold: Math.round(sale.total * share),
+        received: Math.round(balance.paid * share),
+        owed: Math.round(owed(balance) * share),
+      });
+    });
+    const officeName = sale.customer.office?.trim() || '—';
+    const officeKey = officeName.toLowerCase();
+    const office = byOffice.get(officeKey) ?? { name: officeName, pieces: 0, sales: 0, sold: 0, received: 0, owed: 0, customers: new Set<string>() };
+    office.customers.add(sale.customerId);
+    byOffice.set(officeKey, office);
+    add(byOffice as unknown as Map<string, Group>, officeKey, office.name, {
+      pieces: sale.lines.reduce((n, l) => n + l.quantity, 0),
+      sales: 1,
+      sold: sale.total,
+      received: balance.paid,
+      owed: owed(balance),
+    });
+    for (const p of sale.payments) {
+      if (p.voidedAt) continue;
+      const m = byMethod.get(p.method) ?? { count: 0, amount: 0 };
+      m.count += 1;
+      m.amount += p.amount;
+      byMethod.set(p.method, m);
+    }
+    for (const inst of balance.instalments) {
+      if (inst.remaining <= 0) continue;
+      const month = dayOf(inst.dueDate).slice(0, 7);
+      byMonth.set(month, (byMonth.get(month) ?? 0) + inst.remaining);
+    }
+  }
+
+  const sold = rows.reduce((n, r) => n + r.sale.total, 0);
+  const received = rows.reduce((n, r) => n + r.balance.paid, 0);
+  const byValue = <T extends { sold: number; name: string }>(list: T[]) => list.sort((a, b) => b.sold - a.sold || a.name.localeCompare(b.name));
+  return {
+    totals: {
+      sold,
+      sales: rows.length,
+      pieces: rows.reduce((n, r) => n + r.sale.lines.reduce((m, l) => m + l.quantity, 0), 0),
+      customers: new Set(rows.map((r) => r.sale.customerId)).size,
+      received,
+      outstanding: rows.reduce((n, r) => n + owed(r.balance), 0),
+      openSales: rows.filter((r) => r.balance.outstanding > 0).length,
+      paidSales: rows.filter((r) => r.balance.outstanding <= 0).length,
+      overdue: rows.reduce((n, r) => n + r.balance.overdue, 0),
+      overdueSales: rows.filter((r) => r.balance.overdue > 0).length,
+      dueThisWeek: rows.reduce(
+        (n, r) => n + r.balance.instalments.filter((i) => i.state !== 'paid' && i.state !== 'overdue' && dayOf(i.dueDate) <= weekAhead).reduce((m, i) => m + i.remaining, 0),
+        0,
+      ),
+    },
+    bySaree: byValue([...bySaree.values()]),
+    byOffice: byValue([...byOffice.values()].map(({ customers, ...g }) => ({ ...g, customers: customers.size }))),
+    byMethod: [...byMethod.entries()].map(([method, m]) => ({ method, ...m })).sort((a, b) => b.amount - a.amount),
+    byMonth: [...byMonth.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([month, amount]) => ({ month, amount })),
   };
 }
 

@@ -1286,7 +1286,9 @@
       "planPartial": "හිස් වාරික සඳහා ප්‍රමාණවත් මුදලක් ඉතිරි කරන්න, නැතහොත් ඒවා පුරවන්න.",
       "paidNowHint": "1 වන වාරිකයෙන් ස්වයංක්‍රීයව පිරවේ. පාරිභෝගිකයා අද වෙනත් මුදලක් ගෙවයි නම් එය වෙනස් කරන්න.",
       "planPaidSoFar": "මෙතෙක් ගෙවා ඇත: {paid}. ගෙවීම් වාරික වලට පිළිවෙළින් යොදනවා.",
-      "planRest": "හිස් වාරික ඉතිරිය බෙදා ගනී: {amounts}"
+      "planRest": "හිස් වාරික ඉතිරිය බෙදා ගනී: {amounts}",
+      "soldTotal": "විකුණූ මුළු මුදල",
+      "receivedTotal": "ලැබුණු මුදල"
     },
     "navGroup": {
       "sales": "විකුණුම්",
@@ -1314,7 +1316,8 @@
         "seeOrders": "ඇණවුම් බලන්න",
         "officeDue": "Office ගෙවිය යුතු ශේෂය",
         "officeOverdue": "{amount} කල් ඉකුත් වී ඇත",
-        "officeNoneOverdue": "කල් ඉකුත් වූ කිසිවක් නැත"
+        "officeNoneOverdue": "කල් ඉකුත් වූ කිසිවක් නැත",
+        "officeTotals": "Office sales සාරාංශය"
       },
       "attention": {
         "heading": "අවධානය අවශ්‍යයි",
@@ -1419,6 +1422,35 @@
       "focusCenter": "මැද",
       "focusEnd": "දකුණු පැත්ත",
       "focusHint": "Desktop රූපයේ සාරිය ඇති තැන, පටු screen එකකදී එය පෙනෙන්නට."
+    },
+    "officeSummary": {
+      "back": "Office sales වෙත ආපසු",
+      "intro": "කාර්යාලයේ විකුණූ සියල්ල: මුළු වටිනාකම, ලැබුණු මුදල සහ තවම ලැබිය යුතු මුදල. අවලංගු කළ sales ගණනට ගන්නේ නැත.",
+      "totalsLabel": "Office sales සාරාංශය",
+      "sold": "විකුණූ මුළු මුදල",
+      "soldMeta": "sales {sales} · කෑලි {pieces} · පාරිභෝගිකයින් {customers}",
+      "received": "ලැබුණු මුදල",
+      "receivedMeta": "විකුණූ මුදලින් {percent}% · සම්පූර්ණයෙන් ගෙවූ sales {paid}",
+      "owed": "තවම ලැබිය යුතු",
+      "overdue": "කල් ඉකුත් වූ",
+      "dueWeek": "ලබන දින 7 තුළ ලැබිය යුතු",
+      "dueWeekMeta": "මෙම සතියේ එකතු කළ යුතු වාරික",
+      "check": "විකුණූ මුළු මුදල {sold} = ලැබුණු {received} + තවම ලැබිය යුතු {owed}.",
+      "bySaree": "සාරිය අනුව",
+      "bySareeNote": "Sale එකක ගෙවීම් එහි භාණ්ඩ අතර මිල අනුව බෙදා ඇත.",
+      "saree": "සාරිය",
+      "pieces": "කෑලි",
+      "byOffice": "කාර්යාලය අනුව",
+      "office": "කාර්යාලය",
+      "customers": "පාරිභෝගිකයින්",
+      "sales": "Sales",
+      "byMethod": "ලැබුණු මුදල, ගෙවූ ආකාරය අනුව",
+      "payments": "ගෙවීම් {count}",
+      "noPayments": "තවම ගෙවීම් ලැබී නැත.",
+      "byMonth": "තවම එකතු කළ යුතු, මාසය අනුව",
+      "byMonthNote": "තවම නොගෙවූ වාරික, ගෙවිය යුතු මාසය අනුව.",
+      "nothingDue": "එකතු කිරීමට කිසිවක් ඉතිරි නැත.",
+      "none": "තවම office sales නැත."
     }
   },
   "notifications": {

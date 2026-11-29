@@ -1286,7 +1286,9 @@
       "planPartial": "Leave enough for the blank instalments, or fill them in.",
       "paidNowHint": "Filled in from instalment 1. Change it if the customer pays a different amount today.",
       "planPaidSoFar": "Paid so far: {paid}. Payments count towards the instalments in order.",
-      "planRest": "Blank instalments share the rest: {amounts}"
+      "planRest": "Blank instalments share the rest: {amounts}",
+      "soldTotal": "Total sold",
+      "receivedTotal": "Received"
     },
     "navGroup": {
       "sales": "Sales",
@@ -1314,7 +1316,8 @@
         "seeOrders": "See orders",
         "officeDue": "Office balance due",
         "officeOverdue": "{amount} overdue",
-        "officeNoneOverdue": "Nothing overdue"
+        "officeNoneOverdue": "Nothing overdue",
+        "officeTotals": "Office sales totals"
       },
       "attention": {
         "heading": "Needs attention",
@@ -1419,6 +1422,35 @@
       "focusCenter": "Centre",
       "focusEnd": "Right side",
       "focusHint": "Where the saree is in the desktop image, so a narrow screen keeps it in frame."
+    },
+    "officeSummary": {
+      "back": "Back to office sales",
+      "intro": "Everything sold in the office: what it came to, what has been received and what is still owed. Cancelled sales are not counted.",
+      "totalsLabel": "Office sales totals",
+      "sold": "Total sold",
+      "soldMeta": "{sales, plural, one {# sale} other {# sales}} · {pieces, plural, one {# piece} other {# pieces}} · {customers, plural, one {# customer} other {# customers}}",
+      "received": "Received",
+      "receivedMeta": "{percent}% of what was sold · {paid, plural, =0 {no sale fully paid yet} one {# sale fully paid} other {# sales fully paid}}",
+      "owed": "Still owed",
+      "overdue": "Overdue",
+      "dueWeek": "Due in the next 7 days",
+      "dueWeekMeta": "Instalments to collect this week",
+      "check": "Total sold {sold} = received {received} + still owed {owed}.",
+      "bySaree": "By saree",
+      "bySareeNote": "Payments are shared across a sale’s items by their price.",
+      "saree": "Saree",
+      "pieces": "Pieces",
+      "byOffice": "By office",
+      "office": "Office",
+      "customers": "Customers",
+      "sales": "Sales",
+      "byMethod": "Received, by how it was paid",
+      "payments": "{count, plural, one {# payment} other {# payments}}",
+      "noPayments": "No payments received yet.",
+      "byMonth": "Still to collect, by month due",
+      "byMonthNote": "Instalments not yet paid, by the month they fall due.",
+      "nothingDue": "Nothing left to collect.",
+      "none": "No office sales yet."
     }
   },
   "notifications": {
