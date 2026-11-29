@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Menu, Package, ShoppingBag, Sparkles } from 'lucide-react';
+import { Menu, ShoppingBag, Store, User } from 'lucide-react';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { MobileNav } from '@/components/layout/MobileNav';
@@ -92,10 +92,12 @@ export function LayoutQaClient({
 
       {/* MobileNav is fixed to the viewport bottom and only shows below md. */}
       <MobileNav
-        shop={{ href: '/dev/layout', label: navLabels.shop, icon: ShoppingBag }}
-        design={{ href: '/dev/layout', label: navLabels.designYourOwn, icon: Sparkles }}
-        cart={{ href: '/dev/cart', label: navLabels.cart, icon: Package }}
+        homeHref="/"
+        homeLabel="Home"
+        shop={{ href: '/dev/layout', label: navLabels.shop, icon: Store }}
+        cart={{ href: '/dev/cart', label: navLabels.cart, icon: ShoppingBag }}
         cartCount={2}
+        account={{ href: '/account/start', label: 'Account', icon: User }}
         onMenuOpen={() => setMenuOpen(true)}
         menuLabel={navLabels.menu}
         menuIcon={Menu}

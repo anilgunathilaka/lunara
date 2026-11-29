@@ -175,6 +175,7 @@
   },
   "layout": {
     "nav": {
+      "home": "මුල් පිටුව",
       "shop": "සාප්පුව",
       "designYourOwn": "ඔබේම නිර්මාණය කරන්න",
       "jacketMaterial": "ජැකට් රෙදි",

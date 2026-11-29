@@ -175,6 +175,7 @@
   },
   "layout": {
     "nav": {
+      "home": "முகப்பு",
       "shop": "கடை",
       "designYourOwn": "உங்கள் சொந்த வடிவமைப்பு",
       "jacketMaterial": "ஜாக்கெட் துணி",

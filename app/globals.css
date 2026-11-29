@@ -1063,10 +1063,9 @@ body {
 .whatsapp-action-floating {
   position: fixed;
   right: var(--space-4);
-  /* Clears the fixed MobileNav bar (--control-height-lg tall, bottom:0)
-     plus its safe-area inset, so the FAB never sits on top of it — the
-     two are only ever visible together on mobile (both md:hidden). */
-  bottom: calc(var(--control-height-lg) + env(safe-area-inset-bottom, 0px) + var(--space-3));
+  /* Clears the fixed MobileNav bar (--bottom-bar-h, safe area included),
+     so the FAB never sits on top of it on phones. */
+  bottom: calc(var(--bottom-bar-h) + var(--space-3));
   z-index: 40;
   width: var(--space-8);
   height: var(--space-8);
@@ -1666,9 +1665,9 @@ body {
   .site-subscribe-pin {
     margin-top: calc(var(--space-4) - 80vh);
   }
-  /* Ends above the fixed bottom bar, which .site-content makes room for. */
+  /* Ends above the floating bottom bar, which .site-footer-wrap makes room for. */
   .site-subscribe {
-    height: calc(100svh - var(--control-height-lg) - env(safe-area-inset-bottom, 0px));
+    height: calc(100svh - var(--bottom-bar-h));
     padding: var(--space-9) var(--space-4) var(--space-4);
   }
 }
@@ -1983,77 +1982,111 @@ body {
 }
 
 /*
- * MobileNav — docs/3-components.md §6.2. Persistent bottom bar.
+ * MobileNav — docs/3-components.md §6.2. Persistent bottom bar, phones only.
+ * Founder decision 2026-11-29: one floating dark plum pill; the page shown
+ * opens into a lighter pill with its name beside the icon.
  */
 .mobile-nav {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   z-index: 40;
+  height: var(--mobile-nav-h);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--lun-plum-deep);
+  box-shadow: var(--elev-2);
+}
+.mobile-nav-items {
   display: flex;
-  background: var(--lun-surface);
-  border-top: 1px solid var(--lun-line);
-  padding-bottom: env(safe-area-inset-bottom, 0);
-}
-/*
- * Reserves space for the fixed MobileNav bar at the end of the scrollable
- * page (wraps <main> + <Footer> in SiteChrome) so footer content can
- * scroll fully into view instead of ending up hidden underneath the bar.
- * The formula mirrors .mobile-nav's own box exactly (item min-height +
- * its safe-area padding) rather than a guessed constant, so it can't
- * silently drift out of sync if that box ever changes.
- */
-.site-content {
-  padding-bottom: calc(var(--control-height-lg) + env(safe-area-inset-bottom, 0px));
-}
-@media (min-width: 768px) {
-  .site-content {
-    padding-bottom: 0;
-  }
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
 }
 .mobile-nav-item {
-  flex: 1;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: var(--space-2) 0;
-  min-height: var(--control-height-lg);
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: var(--mobile-nav-dot);
   border: none;
-  background: none;
-  color: var(--lun-ink-muted);
+  border-radius: var(--radius-full);
+  background: transparent;
+  padding: 0;
+  color: var(--lun-line);
   cursor: pointer;
   text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--motion-standard),
+    padding var(--motion-standard),
+    color var(--motion-standard);
 }
-.mobile-nav-item-active {
-  color: var(--lun-plum);
-}
-.mobile-nav-icon-wrap {
+.mobile-nav-dot {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mobile-nav-dot);
+  height: var(--mobile-nav-dot);
+  flex: none;
+}
+.mobile-nav-label {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: var(--type-label) var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0;
+  transition:
+    max-width var(--motion-standard),
+    opacity var(--motion-standard);
+}
+/* The page shown: a lighter pill, white icon and its name. */
+.mobile-nav-item-active {
+  background: var(--lun-plum-light);
+  color: var(--lun-surface);
+  padding-inline-end: var(--space-4);
+}
+.mobile-nav-item-active .mobile-nav-label {
+  max-width: var(--mobile-nav-label-max);
+  opacity: 1;
+}
+.mobile-nav-emblem {
+  width: var(--mobile-nav-emblem);
+  height: var(--mobile-nav-emblem);
+  object-fit: contain;
 }
 .mobile-nav-badge {
   position: absolute;
-  top: calc(-1 * var(--space-1));
-  right: calc(-1 * var(--space-2));
-  min-width: var(--space-3);
-  height: var(--space-3);
-  padding-inline: 3px;
+  top: 0;
+  right: 0;
+  min-width: var(--space-4);
+  height: var(--space-4);
+  padding-inline: var(--space-1);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-full);
-  background: var(--lun-gold-deep);
-  color: var(--lun-surface);
-  font: var(--type-label) var(--font-body);
-  font-size: 9px;
-}
-.mobile-nav-label {
+  background: var(--lun-gold);
+  color: var(--lun-plum-deep);
   font: var(--type-label) var(--font-body);
   font-size: 10px;
   letter-spacing: 0;
-  text-transform: none;
+}
+/*
+ * Reserves space for the floating MobileNav bar at the end of every page, so
+ * the footer can scroll fully into view above it. The space is inside the
+ * footer (always the last thing on a page), so it takes the footer's dark
+ * ground instead of a white strip under it (founder decision 2026-11-29).
+ * --bottom-bar-h is 0 from 768px.
+ */
+.site-footer-wrap {
+  padding-bottom: var(--bottom-bar-h);
 }
 
 /*
@@ -3959,7 +3992,21 @@ body {
   --header-pad-top: var(--space-3);
   --header-pad-bottom: var(--space-3);
   /* Phones: the fixed bottom bar covers the foot of the screen. */
-  --bottom-bar-h: calc(var(--control-height-lg) + var(--space-2) + env(safe-area-inset-bottom, 0px));
+  --bottom-bar-h: calc(var(--mobile-nav-h) + var(--space-3) + env(safe-area-inset-bottom, 0px));
+}
+/* Phones have no top header (founder decision 2026-11-29): the floating
+   bottom bar (MobileNav) carries the emblem, Shop, Cart, Account and Menu. */
+@media (max-width: 767px) {
+  :root {
+    --header-h: 0px;
+  }
+  .site-header-group {
+    display: none;
+  }
+  /* The home banner runs edge to edge on phones too (founder decision 2026-11-29). */
+  .hero-card {
+    --hero-gutter: 0;
+  }
 }
 @media (min-width: 768px) {
   :root {
@@ -3998,15 +4045,7 @@ body {
 
 /* The phone bottom bar has one known height, used for the first view above
    and for the space kept free at the end of every page. */
-@media (max-width: 767px) {
-  .mobile-nav {
-    box-sizing: border-box;
-    height: var(--bottom-bar-h);
-  }
-  .site-content {
-    padding-bottom: var(--bottom-bar-h);
-  }
-}
+/* (.mobile-nav and .site-footer-wrap use --bottom-bar-h directly, above.) */
 
 /* Stand-ins while the home page's data streams in (same size as what follows). */
 .skeleton-line {
@@ -6473,5 +6512,42 @@ body:has(.pdp-sticky.is-shown) .whatsapp-action-floating {
   .home-trio-item {
     flex: 1 1 0;
     min-width: 0;
+  }
+}
+
+/*
+ * Phone rhythm (founder decision 2026-11-29: most customers shop on a phone,
+ * so every page keeps the same spacing there). docs/2-ui.md §4.1 sets
+ * --space-7 between blocks on mobile; with no top header on phones:
+ *   page top        --space-5   (every page starts the same distance down)
+ *   between blocks  --space-7   (never two paddings stacked into ~100px)
+ *   last block → footer --space-7
+ *   side margins    --space-4   (already the same on every page)
+ * Kept last in the file so it wins over each section's own padding.
+ */
+@media (max-width: 767px) {
+  #main-content > .home-section:first-of-type,
+  .pdp {
+    padding-top: var(--space-5);
+  }
+  /* Hero facts → New arrivals: the band's own top padding is the gap. */
+  .home-hero {
+    padding-bottom: 0;
+  }
+  .home-statement-block {
+    padding-block: var(--space-7);
+  }
+  .home-statement-block + .home-trio {
+    padding-top: 0;
+  }
+  /* Product page: details → reviews → related sarees → footer. */
+  .pdp-reviews {
+    margin-top: 0;
+  }
+  .pdp-related {
+    padding-block: var(--space-7);
+  }
+  .pdp-reviews + .pdp-related {
+    padding-top: 0;
   }
 }

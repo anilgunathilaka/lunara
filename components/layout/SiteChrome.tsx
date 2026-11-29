@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Menu, Package, ShoppingBag, Sparkles } from 'lucide-react';
+import { Menu, ShoppingBag, Store, User } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Header, type HeaderMegaMenu } from '@/components/layout/Header';
 import type { AnnouncementBarProps } from '@/components/layout/AnnouncementBar';
@@ -18,7 +18,7 @@ import { FEATURES } from '@/lib/features';
 
 export interface SiteChromeProps {
   languageLabels: LanguageSelectorProps['labels'];
-  navLabels: Record<'shop' | 'designYourOwn' | 'jacketMaterial' | 'support' | 'account' | 'accountShort' | 'cart' | 'menu', string>;
+  navLabels: Record<'home' | 'shop' | 'designYourOwn' | 'jacketMaterial' | 'support' | 'account' | 'accountShort' | 'cart' | 'menu', string>;
   closeLabel: string;
   whatsappHref: string;
   whatsappLabel: string;
@@ -91,10 +91,8 @@ function SiteChromeInner({
         announcement={announcement}
       />
 
-      {/* .site-content reserves space at the end of the scroll area for the
-          fixed MobileNav bar, so Footer content isn't left hidden beneath
-          it — padding on <main> alone wouldn't reach past Footer, which
-          follows it in normal flow. */}
+      {/* The space kept free for the phone bottom bar is inside the Footer
+          (.site-footer-wrap), so it takes the footer's dark ground. */}
       <div className="site-content flex flex-1 flex-col">
         <main id="main-content" className="flex-1">
           {children}
@@ -110,10 +108,12 @@ function SiteChromeInner({
       </div>
 
       <MobileNav
-        shop={{ href: '/shop', label: navLabels.shop, icon: ShoppingBag }}
-        design={FEATURES.designYourOwn ? { href: '/design-your-own', label: navLabels.designYourOwn, icon: Sparkles } : undefined}
-        cart={{ href: '/cart', label: navLabels.cart, icon: Package }}
+        homeHref="/"
+        homeLabel={navLabels.home}
+        shop={{ href: '/shop', label: navLabels.shop, icon: Store }}
+        cart={{ href: '/cart', label: navLabels.cart, icon: ShoppingBag }}
         cartCount={itemCount}
+        account={{ href: '/account/start', label: navLabels.accountShort, icon: User }}
         onMenuOpen={() => setMenuOpen(true)}
         menuLabel={navLabels.menu}
         menuIcon={Menu}
@@ -129,6 +129,11 @@ function SiteChromeInner({
           <Link href="/shop" className="site-header-link" onClick={() => setMenuOpen(false)}>
             {navLabels.shop}
           </Link>
+          {FEATURES.designYourOwn && (
+            <Link href="/design-your-own" className="site-header-link" onClick={() => setMenuOpen(false)}>
+              {navLabels.designYourOwn}
+            </Link>
+          )}
           {FEATURES.jacketMaterialPage && (
             <Link href="/jacket-material" className="site-header-link" onClick={() => setMenuOpen(false)}>
               {navLabels.jacketMaterial}
