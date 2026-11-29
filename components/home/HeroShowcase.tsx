@@ -221,20 +221,21 @@ export function HeroShowcase({ slides: firstSlides, more, labels }: HeroShowcase
 
         {/* The timer: an invisible CSS animation whose end advances the slide. */}
         {autoplay && <span key={active} className="hero-card-timer" aria-hidden="true" onAnimationEnd={() => go(active + 1)} />}
-
-        {count > 1 && (
-          <>
-            <div className="hero-card-arrows">
-              <button type="button" className="hero-card-arrow focus-ring" onClick={() => step(-1)} aria-label={labels.previous}>
-                <Icon icon={ArrowLeft} size="inline" />
-              </button>
-              <button type="button" className="hero-card-arrow focus-ring" onClick={() => step(1)} aria-label={labels.next}>
-                <Icon icon={ArrowRight} size="inline" />
-              </button>
-            </div>
-          </>
-        )}
       </div>
+
+      {/* Beside the photograph on wide screens; on phones, in a row beneath it, never over it. */}
+      {count > 1 && (
+        <>
+          <div className="hero-card-arrows">
+            <button type="button" className="hero-card-arrow focus-ring" onClick={() => step(-1)} aria-label={labels.previous}>
+              <Icon icon={ArrowLeft} size="inline" />
+            </button>
+            <button type="button" className="hero-card-arrow focus-ring" onClick={() => step(1)} aria-label={labels.next}>
+              <Icon icon={ArrowRight} size="inline" />
+            </button>
+          </div>
+        </>
+      )}
     </section>
   );
 }
