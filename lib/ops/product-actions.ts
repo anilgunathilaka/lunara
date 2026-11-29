@@ -10,6 +10,7 @@ import { activeListing } from '@/lib/catalogue/queries';
 import { MAX_PHOTO_BYTES, photoKey, sniffPhoto } from '@/lib/media/photos';
 import { getStorage } from '@/lib/storage';
 import { requireStaffAction } from './staff';
+import { followPriceDrop } from './office-reprice';
 
 /**
  * Product management (docs/4-architecture.md §3.10): add, edit, archive,
@@ -240,6 +241,8 @@ export async function updateProductAction(form: FormData): Promise<void> {
           opacity: input.opacity,
         },
       });
+      // Open office sales follow a drop (founder decision 2026-11-29), read after the new price is saved.
+      if (input.price < listing.price) await followPriceDrop(tx, staff.email, { listingId: listing.id });
       await audit(
         tx,
         staff.email,
@@ -439,6 +442,10 @@ export async function updateJacketAction(form: FormData): Promise<void> {
       if (jacket.material.pairingAddOn !== input.pairingAddOn || jacket.material.standalonePrice !== standalonePrice) {
         await tx.jacketMaterial.update({ where: { id: jacket.materialId }, data: { pairingAddOn: input.pairingAddOn, standalonePrice } });
         await audit(tx, staff.email, 'price.jacket', 'jacket_material', jacket.materialId, { pairingAddOn: input.pairingAddOn, standalonePrice }, { pairingAddOn: jacket.material.pairingAddOn, standalonePrice: jacket.material.standalonePrice });
+        // Open office sales follow a drop (founder decision 2026-11-29).
+        if (input.pairingAddOn < jacket.material.pairingAddOn || standalonePrice < jacket.material.standalonePrice) {
+          await followPriceDrop(tx, staff.email, { jacketMaterialId: jacket.materialId });
+        }
       }
       await audit(tx, staff.email, 'jacket.update', 'jacket_colourway', jacket.id, { colourName: input.colourName, colourHex: input.colourHex, threshold: input.threshold }, { colourName: jacket.colourName, colourHex: jacket.colourHex, threshold: jacket.stock.threshold });
     });

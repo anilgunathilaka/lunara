@@ -12,6 +12,7 @@ import { moveStock } from '@/lib/stock/movements';
 import { getStorage } from '@/lib/storage';
 import type { OpsDoneCode } from './done';
 import { requireStaffAction } from './staff';
+import { followPriceDrop } from './office-reprice';
 import { ORDER_STATUSES, RESTOCK_ON_CANCEL_FROM, canTransition } from './transitions';
 
 /**
@@ -288,6 +289,8 @@ export async function updateSareePriceAction(form: FormData): Promise<void> {
           after: { price: next },
         },
       });
+      // Open office sales follow a drop (founder decision 2026-11-29).
+      if (next < before.price) await followPriceDrop(tx, staff.email, { listingId: id });
     });
   }, 'sareePriceSaved');
 }
@@ -326,6 +329,8 @@ export async function updateJacketPricesAction(form: FormData): Promise<void> {
           after: { pairingAddOn, standalonePrice },
         },
       });
+      // Open office sales follow a drop (founder decision 2026-11-29).
+      if (pairingAddOn < before.pairingAddOn || standalonePrice < before.standalonePrice) await followPriceDrop(tx, staff.email, { jacketMaterialId: id });
     });
   }, 'jacketPriceSaved');
 }
