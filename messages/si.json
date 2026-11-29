@@ -38,7 +38,9 @@
       "referenceFrame": "වර්ණ යොමුව",
       "photoAlt": "{name}, ඡායාරූපය {n}",
       "referenceAlt": "{name}, සංස්කරණය නොකළ දිවා ආලෝක වර්ණ යොමුව",
-      "placeholderAlt": "{name} හි ඡායාරූපය ඉක්මනින්"
+      "placeholderAlt": "{name} හි ඡායාරූපය ඉක්මනින්",
+      "previous": "කලින් ඡායාරූපය",
+      "next": "ඊළඟ ඡායාරූපය"
     },
     "categories": {
       "cotton": "කපු සාරි",

@@ -38,7 +38,9 @@
       "referenceFrame": "நிறக் குறிப்பு",
       "photoAlt": "{name}, புகைப்படம் {n}",
       "referenceAlt": "{name}, திருத்தப்படாத பகல் ஒளி நிறக் குறிப்பு",
-      "placeholderAlt": "{name} இன் புகைப்படம் விரைவில்"
+      "placeholderAlt": "{name} இன் புகைப்படம் விரைவில்",
+      "previous": "முந்தைய புகைப்படம்",
+      "next": "அடுத்த புகைப்படம்"
     },
     "categories": {
       "cotton": "பருத்திச் சேலைகள்",

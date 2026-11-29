@@ -3,6 +3,8 @@
 import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { PHOTO_QUALITY } from '@/lib/media/quality';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { Icon } from '@/components/primitives/Icon';
 import { cn } from '@/lib/utils';
 
 export interface GalleryAsset {
@@ -18,6 +20,8 @@ export interface ProductGalleryProps {
   assets: GalleryAsset[];
   /** Already translated, e.g. "Colour reference". */
   referenceFrameLabel: string;
+  /** "Previous photo" / "Next photo": shows arrows beneath the photograph. */
+  arrows?: { previous: string; next: string };
 }
 
 /** Share of the photo's width a swipe or drag must travel to change photo. */
@@ -32,7 +36,7 @@ const SWIPE_SHARE = 0.15;
  * finger or button lifts: it never slides (§3.4 prohibits animated
  * transitions). Vertical scrolling and pinch-to-zoom stay with the browser.
  */
-export function ProductGallery({ assets, referenceFrameLabel }: ProductGalleryProps) {
+export function ProductGallery({ assets, referenceFrameLabel, arrows }: ProductGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const active = assets[activeIndex];
@@ -104,19 +108,39 @@ export function ProductGallery({ assets, referenceFrameLabel }: ProductGalleryPr
         ))}
       </div>
 
-      {/* Mobile (<768px): dot indicators for the swipeable full-bleed view. */}
-      <div className="gallery-dots flex md:hidden" role="tablist" aria-label={referenceFrameLabel}>
-        {assets.map((asset, index) => (
-          <button
-            key={index}
-            type="button"
-            role="tab"
-            aria-selected={index === activeIndex}
-            aria-label={asset.alt}
-            className={cn('gallery-dot', index === activeIndex && 'gallery-dot-active')}
-            onClick={() => setActiveIndex(index)}
-          />
-        ))}
+      {/* Beneath the photograph, never over it (founder decision 2026-11-30): the dots
+          (phones) in the middle, the arrows at the right, as on the home banner. */}
+      <div className="gallery-controls">
+        {/* Mobile (<768px): dot indicators for the swipeable full-bleed view. */}
+        <div className="gallery-dots flex md:hidden" role="tablist" aria-label={referenceFrameLabel}>
+          {assets.map((asset, index) => (
+            <button
+              key={index}
+              type="button"
+              role="tab"
+              aria-selected={index === activeIndex}
+              aria-label={asset.alt}
+              className={cn('gallery-dot', index === activeIndex && 'gallery-dot-active')}
+              onClick={() => setActiveIndex(index)}
+            />
+          ))}
+        </div>
+        {arrows && assets.length > 1 && (
+          <div className="gallery-arrows">
+            <button type="button" className="gallery-arrow focus-ring" onClick={() => go(-1)} disabled={activeIndex === 0} aria-label={arrows.previous}>
+              <Icon icon={ArrowLeft} size="inline" />
+            </button>
+            <button
+              type="button"
+              className="gallery-arrow focus-ring"
+              onClick={() => go(1)}
+              disabled={activeIndex === assets.length - 1}
+              aria-label={arrows.next}
+            >
+              <Icon icon={ArrowRight} size="inline" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

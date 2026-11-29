@@ -211,7 +211,11 @@ export default async function ProductDetailPage({
           <div className="pdp-gallery">
             {/* Phones and tablets: the slider. Wide screens: every photograph in a grid. */}
             <div className="pdp-gallery-slider">
-              <ProductGallery referenceFrameLabel={tGallery('referenceFrame')} assets={galleryAssets} />
+              <ProductGallery
+                referenceFrameLabel={tGallery('referenceFrame')}
+                assets={galleryAssets}
+                arrows={{ previous: tGallery('previous'), next: tGallery('next') }}
+              />
             </div>
             <div className="pdp-gallery-grid">
               <ProductImageGrid

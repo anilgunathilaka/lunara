@@ -38,7 +38,9 @@
       "referenceFrame": "Colour reference",
       "photoAlt": "{name}, photo {n}",
       "referenceAlt": "{name}, unretouched daylight colour reference",
-      "placeholderAlt": "Photograph of {name} coming soon"
+      "placeholderAlt": "Photograph of {name} coming soon",
+      "previous": "Previous photo",
+      "next": "Next photo"
     },
     "categories": {
       "cotton": "Cotton sarees",
