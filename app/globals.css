@@ -6551,3 +6551,44 @@ body:has(.pdp-sticky.is-shown) .whatsapp-action-floating {
     padding-top: 0;
   }
 }
+
+/*
+ * Phone heading scale (founder decision 2026-11-29): three levels, the same
+ * on every store page. Scoped to #main-content, so the operations panel
+ * keeps its own.
+ *   1. Page title (h1)       --type-display-l, display face   (26px)
+ *   2. Section heading (h2)  --type-heading                    (20px)
+ *      rails and reviews in the body face, capitals; text and form
+ *      sections (policies, checkout steps, support) in the display face
+ *   3. Sub-heading (h3)      --type-body-l, semibold (17px, as everywhere)
+ * The product name keeps its own light style (it is the product, not a
+ * page title) at --type-display-m.
+ */
+@media (max-width: 767px) {
+  #main-content h1.home-section-title,
+  #main-content h1.checkout-step-title,
+  #main-content .policy-text h1 {
+    font: var(--type-display-l) var(--font-display);
+    font-weight: var(--type-display-l-weight);
+    letter-spacing: var(--type-display-m-tracking);
+  }
+  #main-content .section-title,
+  #main-content .product-rail-head .section-title:lang(en),
+  #main-content .pdp-reviews-heading {
+    font: var(--type-heading) var(--font-body);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.025em;
+    color: var(--lun-plum-deep);
+  }
+  #main-content .section-title:lang(en),
+  #main-content .pdp-reviews-heading:lang(en) {
+    text-transform: uppercase;
+  }
+  #main-content h2.checkout-step-title,
+  #main-content h2.home-section-title,
+  #main-content .policy-text h2 {
+    font: var(--type-heading) var(--font-display);
+    font-weight: var(--type-heading-weight);
+    letter-spacing: var(--type-heading-tracking);
+  }
+}
