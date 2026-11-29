@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
     position: 'top-right',
   },
   images: {
+    // Local dev only: load photos straight from R2. Through the dev image
+    // optimizer, full-size photos from the r2.dev address take longer than
+    // its ~7 s upstream limit and come back blank. Production is unchanged.
+    unoptimized: process.env.NODE_ENV === 'development',
     // Product photography colour fidelity must be preserved end to end
     // (docs/4-architecture.md §4) — no format transform that would strip
     // the embedded colour profile.

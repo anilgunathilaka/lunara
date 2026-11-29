@@ -1139,7 +1139,9 @@
         "office_sale": "Office එකේ විකිණුණා",
         "office_return": "Office විකුණුම ආපසු හැරවුණා"
       },
-      "soldOffice": "Office එකේ විකිණුණු"
+      "soldOffice": "Office එකේ විකිණුණු",
+      "pairedWith": "සමඟ එන සාරි: {names}",
+      "pairedWithNone": "විකිණීමේ ඇති කිසිදු සාරියක් සමඟ නැත"
     },
     "office": {
       "newSale": "අලුත් office විකුණුමක්",
