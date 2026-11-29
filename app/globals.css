@@ -747,6 +747,17 @@ body {
   border-radius: var(--radius-m);
   overflow: hidden;
 }
+/* Swipe and drag between photographs (founder decision 2026-11-29): sideways
+   moves are ours; vertical scroll and pinch-to-zoom stay with the browser. */
+.gallery-main[tabindex] {
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gallery-main[tabindex]:active {
+  cursor: grabbing;
+}
 .gallery-main img,
 .gallery-main video {
   object-fit: cover;
@@ -2646,8 +2657,21 @@ body {
 .hero-track {
   display: flex;
   height: 100%;
-  transform: translateX(calc(var(--hero-active, 0) * -100%));
+  /* --hero-drag: how far the row is being dragged, as a share of the frame (founder decision 2026-11-29). */
+  transform: translateX(calc((var(--hero-drag, 0) - var(--hero-active, 0)) * 100%));
   transition: transform var(--motion-hero-slide);
+}
+/* While dragged the row follows the finger or pointer exactly. */
+.hero-track.is-dragging {
+  transition: none;
+}
+.hero-card-frame-draggable {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.hero-card-frame-draggable:active {
+  cursor: grabbing;
 }
 .hero-slide {
   position: relative;
@@ -3952,19 +3976,17 @@ body {
   border-color: var(--lun-danger);
 }
 
-/* Thin arrows at the bottom right of the photograph. Phones swipe. */
+/* Round arrows at the left and right edges, on every screen (founder decision
+   2026-11-29; they were thin arrows at the bottom right, hidden on phones). */
 .hero-card-arrows {
   position: absolute;
   z-index: 3;
-  inset-inline-end: var(--hero-gutter);
-  bottom: max(var(--space-2), 2.5vw);
+  inset-inline: var(--space-3);
+  top: 50%;
   display: flex;
-  gap: var(--space-1);
-}
-@media (max-width: 767px) {
-  .hero-card-arrows {
-    display: none;
-  }
+  justify-content: space-between;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 .hero-card-arrow {
   display: inline-flex;
@@ -3972,8 +3994,12 @@ body {
   justify-content: center;
   width: 44px;
   height: 44px;
+  border-radius: var(--radius-full);
+  background: var(--lun-surface);
+  box-shadow: var(--elev-2);
   color: var(--lun-plum-deep);
-  opacity: 0.8;
+  opacity: 0.9;
+  pointer-events: auto;
   transition:
     opacity var(--motion-standard),
     transform var(--motion-standard);
@@ -6459,7 +6485,7 @@ body:has(.pdp-sticky.is-shown) .whatsapp-action-floating {
     height: min(calc(100vw * 733 / 1920), calc(100svh - var(--header-h)));
   }
   .hero-card-arrows {
-    inset-inline-end: var(--space-4);
+    inset-inline: var(--space-5);
   }
 }
 .hero-card-frame {

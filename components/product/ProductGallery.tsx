@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import { PHOTO_QUALITY } from '@/lib/media/quality';
 import { cn } from '@/lib/utils';
@@ -20,18 +20,58 @@ export interface ProductGalleryProps {
   referenceFrameLabel: string;
 }
 
+/** Share of the photo's width a swipe or drag must travel to change photo. */
+const SWIPE_SHARE = 0.15;
+
 /**
  * docs/3-components.md §3.4. No filter, overlay, gradient, watermark or
  * animated transition on any product image — the active asset just swaps.
+ *
+ * Swipe on a phone, drag with a mouse, or use the arrow keys to move between
+ * photographs (founder decision 2026-11-29). The photograph swaps when the
+ * finger or button lifts: it never slides (§3.4 prohibits animated
+ * transitions). Vertical scrolling and pinch-to-zoom stay with the browser.
  */
 export function ProductGallery({ assets, referenceFrameLabel }: ProductGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const active = assets[activeIndex];
   if (!active) return null;
 
+  const go = (step: number) => setActiveIndex((i) => Math.min(assets.length - 1, Math.max(0, i + step)));
+
   return (
     <div className="flex flex-col gap-2">
-      <div className="gallery-main">
+      <div
+        className="gallery-main focus-ring"
+        tabIndex={assets.length > 1 ? 0 : undefined}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') go(1);
+          else if (event.key === 'ArrowLeft') go(-1);
+          else return;
+          event.preventDefault();
+        }}
+        onPointerDown={(event) => {
+          // Main button or a touch; never the video's own controls.
+          if (assets.length < 2 || event.button !== 0 || (event.target as HTMLElement).tagName === 'VIDEO') return;
+          start.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+        }}
+        onPointerUp={(event) => {
+          const from = start.current;
+          start.current = null;
+          if (!from || from.id !== event.pointerId) return;
+          const dx = event.clientX - from.x;
+          const dy = event.clientY - from.y;
+          // Mostly sideways, and far enough: a swipe, not a tap or a scroll.
+          if (Math.abs(dx) < event.currentTarget.clientWidth * SWIPE_SHARE || Math.abs(dx) < Math.abs(dy)) return;
+          go(dx < 0 ? 1 : -1);
+        }}
+        onPointerCancel={() => {
+          start.current = null;
+        }}
+        // A dragged photograph must not lift out as a browser image drag.
+        onDragStart={(event) => event.preventDefault()}
+      >
         {active.type === 'video' ? (
           <video src={active.src} muted loop playsInline controls aria-label={active.alt} />
         ) : (
