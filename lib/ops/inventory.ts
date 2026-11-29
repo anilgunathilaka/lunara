@@ -4,6 +4,7 @@ import { getPrisma } from '@/lib/prisma';
 import { soldInOfficeBySku } from './office';
 import { resolveStandaloneJacketPrice } from '@/lib/pricing/resolve';
 import { availabilityOf } from '@/lib/stock/state';
+import { mediaUrl } from '@/lib/media/photos';
 
 /**
  * Inventory in one place (docs/4-architecture.md §3.12): on hand, sold,
@@ -16,6 +17,12 @@ export type InventoryRow = {
   sku: string;
   kind: 'saree' | 'jacket';
   name: string;
+  /** Second line: design · category · colour for a saree (whose name is its shop name), the code otherwise. */
+  detail: string;
+  /** The saree's first gallery photo, or the jacket's photograph. */
+  photo: string | null;
+  /** For a jacket: the sarees on sale that come with it. */
+  pairedWith: string[];
   /** Where staff edit the product, when there is one. */
   editHref: string | null;
   active: boolean;
@@ -51,8 +58,8 @@ export async function inventoryRows(): Promise<{ rows: InventoryRow[]; totals: {
       orderBy: { sku: 'asc' },
       include: {
         cost: true,
-        sareeColourway: { include: { design: true, material: true, price: true, listings: { select: { id: true, active: true, price: true }, orderBy: { sortOrder: 'asc' } } } },
-        jacketColourway: { include: { material: true } },
+        sareeColourway: { include: { design: true, material: true, price: true, listings: { select: { id: true, name: true, active: true, price: true }, orderBy: { sortOrder: 'asc' } } } },
+        jacketColourway: { include: { material: true, listings: { where: { active: true }, select: { name: true }, orderBy: { sortOrder: 'asc' } } } },
       },
     }),
     soldOnlineBySku(),
@@ -70,7 +77,10 @@ export async function inventoryRows(): Promise<{ rows: InventoryRow[]; totals: {
     return {
       sku: item.sku,
       kind: saree ? 'saree' : 'jacket',
-      name: saree ? `${saree.design.name} · ${saree.material.name} · ${saree.colourName}` : jacket ? `${jacket.material.name} · ${jacket.colourName}` : item.sku,
+      name: listing?.name ?? (saree ? `${saree.design.name} · ${saree.colourName}` : jacket ? `${jacket.material.name} · ${jacket.colourName}` : item.sku),
+      detail: saree ? `${saree.design.name} · ${saree.material.name} · ${saree.colourName}` : item.sku,
+      photo: saree ? (saree.galleryAssets[0] ? mediaUrl(saree.galleryAssets[0]) : null) : jacket?.swatchUrl ? mediaUrl(jacket.swatchUrl) : null,
+      pairedWith: jacket ? jacket.listings.map((l) => l.name) : [],
       editHref: listing ? `/ops/products/${listing.id}` : jacket ? `/ops/products/jackets/${jacket.id}` : null,
       active: saree ? saree.active : jacket ? jacket.active : false,
       quantity: item.quantity,

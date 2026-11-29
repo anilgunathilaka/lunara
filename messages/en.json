@@ -1139,7 +1139,9 @@
         "office_sale": "Sold in office",
         "office_return": "Office sale reversed"
       },
-      "soldOffice": "Sold in office"
+      "soldOffice": "Sold in office",
+      "pairedWith": "Comes with: {names}",
+      "pairedWithNone": "Not paired with any saree on sale"
     },
     "office": {
       "newSale": "New office sale",
