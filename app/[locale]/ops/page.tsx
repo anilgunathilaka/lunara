@@ -130,6 +130,10 @@ export default async function OpsDashboardPage({ params }: { params: Promise<{ l
           <p className="ops-kpi-meta">
             {data.office.overdue > 0 ? t('kpi.officeOverdue', { amount: formatPriceLKR(data.office.overdue) }) : t('kpi.officeNoneOverdue')}
           </p>
+          <Link href="/ops/office/summary" className="ops-card-link focus-ring">
+            {t('kpi.officeTotals')}
+            <ArrowRight className="icon icon-inline" aria-hidden="true" />
+          </Link>
         </li>
       </ul>
 

@@ -26,9 +26,22 @@ export default async function OpsOfficePage({ params, searchParams }: { params: 
         <Link href="/ops/office/customers" className="btn focus-ring btn-secondary btn-sm">
           {t('customers')}
         </Link>
+        <Link href="/ops/office/summary" className="btn focus-ring btn-secondary btn-sm">
+          {t('summary')}
+        </Link>
       </div>
 
       <dl className="ops-cost-summary" aria-label={t('summary')}>
+        <div>
+          <dt>{t('soldTotal')}</dt>
+          <dd>
+            {formatPriceLKR(totals.sold)} · {t('salesCount', { count: totals.soldSales })}
+          </dd>
+        </div>
+        <div>
+          <dt>{t('receivedTotal')}</dt>
+          <dd>{formatPriceLKR(totals.received)}</dd>
+        </div>
         <div>
           <dt>{t('outstandingTotal')}</dt>
           <dd>
