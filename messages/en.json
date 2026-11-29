@@ -760,7 +760,11 @@
         "damaged": "Damaged",
         "lost": "Lost",
         "countCorrection": "Stock count correction"
-      }
+      },
+      "confirmAdd": "Add {amount} to {item}?",
+      "confirmRemove": "Remove {amount} from {item}?",
+      "confirmStock": "Stock: {from} → {to}",
+      "confirmReason": "Reason: {reason}"
     },
     "prices": {
       "matrixHeading": "Starting prices for new sarees (design × category)",

@@ -760,7 +760,11 @@
         "damaged": "හානි වී ඇත",
         "lost": "නැති වී ඇත",
         "countCorrection": "තොග ගණන් කිරීමේ නිවැරදි කිරීම"
-      }
+      },
+      "confirmAdd": "{item} වෙත {amount}ක් එකතු කරන්නද?",
+      "confirmRemove": "{item} වෙතින් {amount}ක් ඉවත් කරන්නද?",
+      "confirmStock": "තොගය: {from} → {to}",
+      "confirmReason": "හේතුව: {reason}"
     },
     "prices": {
       "matrixHeading": "නව සාරි සඳහා ආරම්භක මිල (නිර්මාණය × වර්ගය)",

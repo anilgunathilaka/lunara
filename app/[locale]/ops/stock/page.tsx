@@ -2,12 +2,13 @@ import Image from 'next/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/primitives/Button';
-import { adjustStockAction, setThresholdAction } from '@/lib/ops/actions';
+import { setThresholdAction } from '@/lib/ops/actions';
 import { inventoryRows } from '@/lib/ops/inventory';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatPriceLKR } from '@/lib/pricing/format';
 import { OpsFlash, type OpsSearchParams } from '../shared';
 import { StockAdjustFields } from './StockAdjustFields';
+import { ConfirmAdjustForm } from './ConfirmAdjustForm';
 
 /**
  * Inventory in one place (docs/4-architecture.md §3.12): STOCK_ITEM, the
@@ -127,14 +128,24 @@ export default async function OpsStockPage({
                   <td>{row.costValue === null ? <span className="ops-status-low">{tInv('noCost')}</span> : formatPriceLKR(row.costValue)}</td>
                   <td>{formatPriceLKR(row.priceValue)}</td>
                   <td>
-                    <form action={adjustStockAction} className="ops-inline-form">
+                    <ConfirmAdjustForm
+                      className="ops-inline-form"
+                      itemName={row.name}
+                      quantity={row.quantity}
+                      labels={{
+                        add: tStock.raw('confirmAdd') as string,
+                        remove: tStock.raw('confirmRemove') as string,
+                        stock: tStock.raw('confirmStock') as string,
+                        reason: tStock.raw('confirmReason') as string,
+                      }}
+                    >
                       <input type="hidden" name="locale" value={locale} />
                       <input type="hidden" name="sku" value={row.sku} />
                       <StockAdjustFields idPrefix={`adjust-${row.sku}`} itemName={row.name} compact />
                       <Button type="submit" size="sm" variant="secondary">
                         {tStock('save')}
                       </Button>
-                    </form>
+                    </ConfirmAdjustForm>
                   </td>
                   <td>
                     <form action={setThresholdAction} className="ops-inline-form">
@@ -214,14 +225,24 @@ export default async function OpsStockPage({
                   <td>{row.costValue === null ? <span className="ops-status-low">{tInv('noCost')}</span> : formatPriceLKR(row.costValue)}</td>
                   <td>{formatPriceLKR(row.priceValue)}</td>
                   <td>
-                    <form action={adjustStockAction} className="ops-inline-form">
+                    <ConfirmAdjustForm
+                      className="ops-inline-form"
+                      itemName={row.name}
+                      quantity={row.quantity}
+                      labels={{
+                        add: tStock.raw('confirmAdd') as string,
+                        remove: tStock.raw('confirmRemove') as string,
+                        stock: tStock.raw('confirmStock') as string,
+                        reason: tStock.raw('confirmReason') as string,
+                      }}
+                    >
                       <input type="hidden" name="locale" value={locale} />
                       <input type="hidden" name="sku" value={row.sku} />
                       <StockAdjustFields idPrefix={`adjust-${row.sku}`} itemName={row.name} compact />
                       <Button type="submit" size="sm" variant="secondary">
                         {tStock('save')}
                       </Button>
-                    </form>
+                    </ConfirmAdjustForm>
                   </td>
                   <td>
                     <form action={setThresholdAction} className="ops-inline-form">
