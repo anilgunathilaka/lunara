@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { getPrisma } from '@/lib/prisma';
-import { OpsError, back, checkbox, langOf, opsLocale, run, skuCode, slugify, uniqueValue } from './flow';
+import { OpsError, back, type OpsErrorCode, checkbox, langOf, opsLocale, run, skuCode, slugify, uniqueValue } from './flow';
 import { recordCreated } from '@/lib/stock/movements';
 import { formatProductCode } from '@/lib/catalogue/product-code';
 import { activeListing } from '@/lib/catalogue/queries';
@@ -127,7 +127,7 @@ export async function createProductAction(form: FormData): Promise<void> {
       const duplicate = await tx.sareeColourway.findUnique({
         where: { designId_materialId_colourName: { designId, materialId: input.materialId, colourName: input.colourName } },
       });
-      if (duplicate) throw new OpsError('exists');
+      if (duplicate) throw new OpsError('jacketExists');
 
       await ensureMatrixPrice(tx, staff.email, designId, input.materialId, input.price);
 
@@ -313,6 +313,18 @@ const jacketCreateSchema = z.object({
   threshold: count,
 });
 
+/** Which field of a jacket form was wrong, so the message can say so (not "That wasn't valid"). */
+function jacketProblem(error: z.ZodError): OpsErrorCode {
+  const field = String(error.issues[0]?.path[0] ?? '');
+  if (field === 'materialId') return 'jacketMaterial';
+  if (field === 'newMaterialName' || field === 'composition' || field === 'pieceLengthMetres') return 'jacketNewMaterial';
+  if (field === 'colourName') return 'jacketName';
+  if (field === 'colourHex') return 'jacketColour';
+  if (field === 'pairingAddOn' || field === 'standalonePrice') return 'jacketPrice';
+  if (field === 'quantity' || field === 'threshold') return 'jacketStock';
+  return 'invalid';
+}
+
 export async function createJacketAction(form: FormData): Promise<void> {
   const staff = await requireStaffAction();
   const lang = langOf(form);
@@ -321,15 +333,16 @@ export async function createJacketAction(form: FormData): Promise<void> {
   const parsed = jacketCreateSchema.safeParse(raw);
   // The jacket's photograph (founder decision 2026-11-14): required, a real image, within the size limit.
   const file = form.get('swatch');
-  if (!(file instanceof File) || file.size === 0 || file.size > MAX_PHOTO_BYTES) back(path, { error: 'invalid' });
+  if (!(file instanceof File) || file.size === 0) back(path, { error: 'jacketPhoto' });
+  if (file.size > MAX_PHOTO_BYTES) back(path, { error: 'jacketPhotoSize' });
   const photo = new Uint8Array(await file.arrayBuffer());
   const format = sniffPhoto(photo);
-  if (!format) back(path, { error: 'invalid' });
-  if (!parsed.success) back(path, { error: 'invalid' });
+  if (!format) back(path, { error: 'jacketPhoto' });
+  if (!parsed.success) back(path, { error: jacketProblem(parsed.error) });
   const input = parsed.data;
   const isNew = input.materialId === NEW;
   if (isNew && (!input.newMaterialName || input.newMaterialName.length < 2 || !input.composition || !input.pieceLengthMetres)) {
-    back(path, { error: 'invalid' });
+    back(path, { error: 'jacketNewMaterial' });
   }
 
   await run(path, async () => {
@@ -355,7 +368,7 @@ export async function createJacketAction(form: FormData): Promise<void> {
         await audit(tx, staff.email, 'jacket_material.create', 'jacket_material', materialId, { name: materialName, standalonePrice: input.standalonePrice ?? Math.max(1, input.pairingAddOn ?? 0), pairingAddOn: input.pairingAddOn ?? 0 });
       } else {
         const material = await tx.jacketMaterial.findUnique({ where: { id: materialId } });
-        if (!material) throw new OpsError('invalid');
+        if (!material) throw new OpsError('jacketMaterial');
         materialName = material.name;
       }
       const duplicate = await tx.jacketColourway.findUnique({ where: { materialId_colourName: { materialId, colourName: input.colourName } } });
@@ -407,7 +420,7 @@ export async function updateJacketAction(form: FormData): Promise<void> {
   const id = String(form.get('id') ?? '');
   const path = `/${lang}/ops/products/jackets/${encodeURIComponent(id)}`;
   const parsed = jacketUpdateSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) back(path, { error: 'invalid' });
+  if (!parsed.success) back(path, { error: jacketProblem(parsed.error) });
   const input = parsed.data;
 
   await run(path, async () => {
@@ -416,7 +429,7 @@ export async function updateJacketAction(form: FormData): Promise<void> {
       if (!jacket) throw new OpsError('notFound');
       if (input.colourName !== jacket.colourName) {
         const clash = await tx.jacketColourway.findUnique({ where: { materialId_colourName: { materialId: jacket.materialId, colourName: input.colourName } } });
-        if (clash) throw new OpsError('exists');
+        if (clash) throw new OpsError('jacketExists');
       }
       await tx.jacketColourway.update({ where: { id: jacket.id }, data: { colourName: input.colourName, colourHex: input.colourHex } });
       await tx.stockItem.update({ where: { sku: jacket.sku }, data: { threshold: input.threshold } });

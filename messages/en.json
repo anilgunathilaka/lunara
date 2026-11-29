@@ -798,7 +798,16 @@
       "planDates": "Due dates must start on or after the sale date and run in order.",
       "planMismatch": "The instalment amounts must come to the sale total. Instalments left blank share what is left, so the amounts typed in can’t be more than the total.",
       "bannerImage": "Each banner image must be a JPEG, PNG or WebP of up to 6 MB, and a new banner needs a desktop image.",
-      "bannersFull": "There are already 6 banners. Delete one before adding another."
+      "bannersFull": "There are already 6 banners. Delete one before adding another.",
+      "jacketMaterial": "Choose a jacket material, or “New jacket material”.",
+      "jacketNewMaterial": "For a new jacket material, fill in its name (at least 2 letters), what it is made of, and the piece length (0.3 to 5 metres).",
+      "jacketName": "Give the jacket a name, up to 40 characters.",
+      "jacketExists": "This jacket material already has a jacket with that name. Use a different name.",
+      "jacketPhoto": "Choose a photo of the jacket material: a JPEG, PNG or WebP file. iPhone photos (HEIC) need to be saved as JPEG first.",
+      "jacketPhotoSize": "That photo is larger than 12 MB. Choose a smaller one, or save it at a lower size first.",
+      "jacketColour": "The photo’s colour wasn’t worked out. Choose the photo again, wait until it appears, then save.",
+      "jacketPrice": "Enter the jacket price as a whole number of rupees, 0 or more.",
+      "jacketStock": "Enter “Starting quantity” and “Warn when stock is at or below” as whole numbers, 0 or more."
     },
     "messages": {
       "intro": "WhatsApp and SMS messages to send by hand until those services are connected. Open, send, then mark as sent.",
@@ -1062,7 +1071,10 @@
       "jacketPrice": "Jacket price, added to the saree (LKR)",
       "jacketPriceHint": "Added to the price of every saree with {material} ({count, plural, one {# saree} other {# sarees}} now). Customers see only the total.",
       "jacketPriceNewHint": "Added to the price of every saree with this jacket. Customers see only the total.",
-      "priceParts": "saree {saree} + jacket {jacket}"
+      "priceParts": "saree {saree} + jacket {jacket}",
+      "jacketPhotoTooBig": "This photo is larger than 12 MB. Choose a smaller one.",
+      "jacketPhotoUnreadable": "This photo can’t be opened. Use a JPEG, PNG or WebP (iPhone HEIC photos: save as JPEG first).",
+      "jacketPhotoWorking": "Wait a moment: the photo is still loading."
     },
     "costs": {
       "legend": "Cost per piece (staff only)",

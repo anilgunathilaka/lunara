@@ -27,7 +27,16 @@ export type OpsErrorCode =
   | 'planDates'
   | 'planMismatch'
   | 'bannerImage'
-  | 'bannersFull';
+  | 'bannersFull'
+  | 'jacketMaterial'
+  | 'jacketNewMaterial'
+  | 'jacketName'
+  | 'jacketExists'
+  | 'jacketPhoto'
+  | 'jacketPhotoSize'
+  | 'jacketColour'
+  | 'jacketPrice'
+  | 'jacketStock';
 
 export class OpsError extends Error {
   constructor(readonly code: OpsErrorCode) {
