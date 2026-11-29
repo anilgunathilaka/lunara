@@ -9,6 +9,7 @@ import {
   Camera,
   Coins,
   CreditCard,
+  GalleryHorizontal,
   ExternalLink,
   LayoutDashboard,
   LogOut,
@@ -37,6 +38,7 @@ type NavKey =
   | 'prices'
   | 'costs'
   | 'photos'
+  | 'banners'
   | 'messages'
   | 'reviews'
   | 'subscribers'
@@ -67,6 +69,7 @@ const GROUPS: { key: 'sales' | 'catalogue' | 'customers' | 'reports' | null; ite
       { href: '/ops/prices', key: 'prices', icon: Coins },
       { href: '/ops/costs', key: 'costs', icon: Calculator },
       { href: '/ops/photos', key: 'photos', icon: Camera },
+      { href: '/ops/banners', key: 'banners', icon: GalleryHorizontal },
     ],
   },
   {

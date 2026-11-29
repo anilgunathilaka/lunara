@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/primitives/Button';
-import { MAX_INSTALMENTS, addMonths, dayOf } from '@/lib/office/plan';
+import { MAX_INSTALMENTS, dayOf } from '@/lib/office/plan';
 import { cancelOfficeSaleAction, recordPaymentAction, updatePlanAction, voidPaymentAction } from '@/lib/ops/office-actions';
 import { officeSaleDetail } from '@/lib/ops/office';
 import { requireStaffPage } from '@/lib/ops/staff';
@@ -10,6 +10,8 @@ import { formatDate, formatDateTime } from '@/lib/format/date';
 import { formatPriceLKR } from '@/lib/pricing/format';
 import { OpsFlash, type OpsSearchParams } from '../../shared';
 import { stateClass } from '../shared';
+import { InstalmentRows } from '../new/InstalmentRows';
+import { PlanTotals } from '../new/PlanTotals';
 
 /** One office sale: what was sold, the plan, every payment, and what is still owed (docs/4-architecture.md §3.13). */
 export default async function OpsOfficeSalePage({ params, searchParams }: { params: Promise<{ locale: string; number: string }>; searchParams: OpsSearchParams }) {
@@ -163,7 +165,7 @@ export default async function OpsOfficeSalePage({ params, searchParams }: { para
       </section>
 
       {active && balance.outstanding > 0 && (
-        <form action={recordPaymentAction} className="ops-form">
+        <form id="record-payment" action={recordPaymentAction} className="ops-form ops-anchor">
           {hidden}
           <fieldset>
             <legend>{t('recordPayment')}</legend>
@@ -280,40 +282,40 @@ export default async function OpsOfficeSalePage({ params, searchParams }: { para
       </section>
 
       {active && (
-        <form action={updatePlanAction} className="ops-form">
+        <form id="change-plan" action={updatePlanAction} className="ops-form ops-anchor">
           {hidden}
           <fieldset>
             <legend>{t('changePlan')}</legend>
             <p className="field-message">{t('changePlanNote', { total: formatPriceLKR(sale.total) })}</p>
-            <label className="field-label" htmlFor="instalments">
-              {t('instalmentCount')}
-            </label>
-            <select id="instalments" name="instalments" className="input" defaultValue={String(sale.instalments.length)}>
-              {Array.from({ length: MAX_INSTALMENTS }, (_, i) => (
-                <option key={i} value={i + 1}>
-                  {t('instalmentsN', { count: i + 1 })}
-                </option>
-              ))}
-            </select>
-            {Array.from({ length: MAX_INSTALMENTS }, (_, i) => {
-              const inst = sale.instalments[i];
-              return (
-                <div key={i} className="ops-form-row">
-                  <div className="flex flex-col gap-1">
-                    <label className="field-label" htmlFor={`due_${i + 1}`}>
-                      {t('dueN', { n: i + 1 })}
-                    </label>
-                    <input id={`due_${i + 1}`} name={`due_${i + 1}`} type="date" className="input" defaultValue={inst ? dayOf(inst.dueDate) : addMonths(dayOf(sale.soldOn), i)} />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="field-label" htmlFor={`amount_${i + 1}`}>
-                      {t('amountN', { n: i + 1 })}
-                    </label>
-                    <input id={`amount_${i + 1}`} name={`amount_${i + 1}`} type="number" min={1} step={1} className="input ops-number-input" defaultValue={inst?.amount} placeholder={t('auto')} />
-                  </div>
-                </div>
-              );
-            })}
+            <InstalmentRows
+              max={MAX_INSTALMENTS}
+              initial={2}
+              today={dayOf(sale.soldOn)}
+              start={sale.instalments.map((inst) => ({ due: dayOf(inst.dueDate), amount: inst.amount }))}
+              labels={{
+                due: t.raw('dueN') as string,
+                amount: t.raw('amountN') as string,
+                auto: t('auto'),
+                add: t('addInstalment'),
+                remove: t.raw('removeInstalment') as string,
+              }}
+            />
+            <PlanTotals
+              fixed={{ total: sale.total, paid: balance.paid }}
+              labels={{
+                paidSoFar: t.raw('planPaidSoFar') as string,
+                chooseItems: t('planChooseItems'),
+                total: t.raw('planTotal') as string,
+                totalDetail: t.raw('planTotalDetail') as string,
+                even: t.raw('planEven') as string,
+                rest: t.raw('planRest') as string,
+                entered: t.raw('planEntered') as string,
+                short: t.raw('planShort') as string,
+                over: t.raw('planOver') as string,
+                match: t('planMatch'),
+                partial: t('planPartial'),
+              }}
+            />
           </fieldset>
           <div>
             <Button type="submit" variant="secondary">

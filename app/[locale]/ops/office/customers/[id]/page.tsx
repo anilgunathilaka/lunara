@@ -55,6 +55,7 @@ export default async function OpsOfficeCustomerPage({ params, searchParams }: { 
                 <th scope="col">{t('total')}</th>
                 <th scope="col">{t('paid')}</th>
                 <th scope="col">{t('outstanding')}</th>
+                <th scope="col">{t('actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -73,6 +74,22 @@ export default async function OpsOfficeCustomerPage({ params, searchParams }: { 
                   <td>{formatPriceLKR(sale.total)}</td>
                   <td>{formatPriceLKR(balance.paid)}</td>
                   <td className={balance.overdue > 0 ? 'ops-status-out' : undefined}>{sale.status === 'cancelled' ? '—' : formatPriceLKR(Math.max(0, balance.outstanding))}</td>
+                  <td>
+                    {sale.status === 'active' ? (
+                      <span className="ops-row-links">
+                        <Link href={`/ops/office/${sale.number}#change-plan`} className="text-link focus-ring">
+                          {t('changePlan')}
+                        </Link>
+                        {balance.outstanding > 0 && (
+                          <Link href={`/ops/office/${sale.number}#record-payment`} className="text-link focus-ring">
+                            {t('recordPayment')}
+                          </Link>
+                        )}
+                      </span>
+                    ) : (
+                      '—'
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

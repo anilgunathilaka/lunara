@@ -13,7 +13,7 @@ import { getStorage } from '@/lib/storage';
 export const MAX_PHOTO_BYTES = 12 * 1024 * 1024;
 export const MAX_GALLERY_PHOTOS = 8;
 
-export type PhotoKind = 'gallery' | 'reference' | 'swatch' | 'review';
+export type PhotoKind = 'gallery' | 'reference' | 'swatch' | 'review' | 'banner';
 
 const FORMATS = {
   jpg: 'image/jpeg',
@@ -48,6 +48,8 @@ export function photoKey(kind: PhotoKind, ownerId: string, ext: PhotoFormat): st
   const stamp = `${Date.now().toString(36)}-${randomBytes(4).toString('hex')}`;
   // Customer review photos live apart from product photography.
   if (kind === 'review') return `reviews/${segment(ownerId)}/${stamp}.${ext}`;
+  // Home hero banners (/ops/banners).
+  if (kind === 'banner') return `home/banners/${segment(ownerId)}/${stamp}.${ext}`;
   const owner = kind === 'swatch' ? `jackets/${segment(ownerId)}` : `sarees/${segment(ownerId)}`;
   return `${owner}/${kind}/${stamp}.${ext}`;
 }

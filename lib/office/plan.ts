@@ -39,6 +39,24 @@ export function splitEvenly(total: number, n: number): number[] {
   return Array.from({ length: n }, (_, i) => (i === 0 ? total - base * (n - 1) : base));
 }
 
+/**
+ * The instalment amounts from what was typed (founder decision 2026-11-29):
+ * blank amounts share what the typed ones leave of the total, evenly; all
+ * blank splits the whole total. Null when it can't add up: the typed amounts
+ * come to more than the total, leave less than 1 per blank, or (none blank)
+ * don't add up to it. Used by the form's running total and the server alike.
+ */
+export function fillPlan(total: number, amounts: (number | null)[]): number[] | null {
+  const blanks = amounts.filter((a) => a === null).length;
+  const given = amounts.reduce<number>((n, a) => n + (a ?? 0), 0);
+  const rest = total - given;
+  if (amounts.length === 0 || amounts.some((a) => a !== null && a <= 0)) return null;
+  if (blanks === 0) return rest === 0 ? (amounts as number[]) : null;
+  if (rest < blanks) return null;
+  const shares = splitEvenly(rest, blanks);
+  return amounts.map((a) => a ?? shares.shift()!);
+}
+
 export type InstalmentState = 'paid' | 'partly' | 'due' | 'overdue';
 
 export type PlannedInstalment = { seq: number; dueDate: Date; amount: number };

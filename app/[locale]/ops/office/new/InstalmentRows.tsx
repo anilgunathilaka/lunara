@@ -12,6 +12,8 @@ interface InstalmentRowsProps {
   initial: number;
   /** Today in Sri Lanka, YYYY-MM-DD: the first due date and the base for the rest. */
   today: string;
+  /** An existing plan to start from (changing a sale's plan); otherwise `initial` monthly rows from `today`. */
+  start?: { due: string; amount: number }[];
   labels: {
     due: string; // "Instalment {n} due"
     amount: string; // "Instalment {n} amount"
@@ -28,9 +30,13 @@ interface InstalmentRowsProps {
  * (the hidden `instalments` field), and fields are named by position
  * (due_1, amount_1 …) as the server's readPlan expects.
  */
-export function InstalmentRows({ max, initial, today, labels }: InstalmentRowsProps) {
-  const nextId = useRef(initial);
-  const [rows, setRows] = useState(() => Array.from({ length: Math.min(initial, max) }, (_, i) => ({ id: i, due: addMonths(today, i) })));
+export function InstalmentRows({ max, initial, today, start, labels }: InstalmentRowsProps) {
+  const [rows, setRows] = useState<{ id: number; due: string; amount?: number }[]>(() =>
+    start && start.length > 0
+      ? start.slice(0, max).map((row, i) => ({ id: i, ...row }))
+      : Array.from({ length: Math.min(initial, max) }, (_, i) => ({ id: i, due: addMonths(today, i) })),
+  );
+  const nextId = useRef(rows.length);
   const listRef = useRef<HTMLDivElement>(null);
   const fill = (pattern: string, n: number) => pattern.replace('{n}', String(n));
 
@@ -62,7 +68,7 @@ export function InstalmentRows({ max, initial, today, labels }: InstalmentRowsPr
               <label className="field-label" htmlFor={`amount_${n}`}>
                 {fill(labels.amount, n)}
               </label>
-              <input id={`amount_${n}`} name={`amount_${n}`} type="number" min={1} step={1} className="input ops-number-input" placeholder={labels.auto} />
+              <input id={`amount_${n}`} name={`amount_${n}`} type="number" min={1} step={1} className="input ops-number-input" placeholder={labels.auto} defaultValue={row.amount} />
             </div>
             {/* A fixed slot on every row, so every row's fields are the same width. */}
             <div className="ops-item-remove">
