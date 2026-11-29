@@ -760,7 +760,11 @@
         "damaged": "சேதமடைந்தது",
         "lost": "தொலைந்தது",
         "countCorrection": "இருப்பு எண்ணிக்கைத் திருத்தம்"
-      }
+      },
+      "confirmAdd": "{item} இல் {amount} சேர்க்கவா?",
+      "confirmRemove": "{item} இலிருந்து {amount} நீக்கவா?",
+      "confirmStock": "கையிருப்பு: {from} → {to}",
+      "confirmReason": "காரணம்: {reason}"
     },
     "prices": {
       "matrixHeading": "புதிய சேலைகளுக்கான தொடக்க விலைகள் (வடிவமைப்பு × வகை)",

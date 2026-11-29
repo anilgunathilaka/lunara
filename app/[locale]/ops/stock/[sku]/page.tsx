@@ -2,13 +2,13 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/primitives/Button';
-import { adjustStockAction } from '@/lib/ops/actions';
 import { inventoryHistory } from '@/lib/ops/inventory';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatDateTime } from '@/lib/format/date';
 import { formatPriceLKR } from '@/lib/pricing/format';
 import { OpsFlash, type OpsSearchParams } from '../../shared';
 import { StockAdjustFields } from '../StockAdjustFields';
+import { ConfirmAdjustForm } from '../ConfirmAdjustForm';
 
 /** One item's stock and every movement behind it (docs/4-architecture.md §3.12). */
 export default async function OpsStockHistoryPage({
@@ -75,7 +75,17 @@ export default async function OpsStockHistoryPage({
         </div>
       </dl>
 
-      <form action={adjustStockAction} className="ops-form">
+      <ConfirmAdjustForm
+        className="ops-form"
+        itemName={row.name}
+        quantity={row.quantity}
+        labels={{
+          add: tStock.raw('confirmAdd') as string,
+          remove: tStock.raw('confirmRemove') as string,
+          stock: tStock.raw('confirmStock') as string,
+          reason: tStock.raw('confirmReason') as string,
+        }}
+      >
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="sku" value={row.sku} />
         <input type="hidden" name="from" value="history" />
@@ -86,7 +96,7 @@ export default async function OpsStockHistoryPage({
         <div>
           <Button type="submit">{tStock('save')}</Button>
         </div>
-      </form>
+      </ConfirmAdjustForm>
 
       <section className="flex flex-col gap-3" aria-labelledby="history">
         <h3 id="history" className="checkout-step-title">
