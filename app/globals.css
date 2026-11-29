@@ -2664,6 +2664,13 @@ body {
 .hero-slide-image {
   object-fit: cover;
 }
+/* A banner with its own phone image (/ops/banners): fills the frame like next/image's fill. */
+.hero-slide-picture .hero-slide-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 /* Subject on the right of a wide banner: a narrow crop keeps it in frame. */
 .hero-slide-image-end {
   object-position: 85% 50%;
@@ -3772,6 +3779,39 @@ body {
   width: 100%;
   padding-inline: 0;
 }
+/* "Change the plan" / "Record a payment" beside a customer's sale, each a 44px target (founder decision 2026-11-29). */
+.ops-row-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+.ops-row-links > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+/* Forms linked to by #id land clear of the sticky top bar. */
+.ops-anchor {
+  scroll-margin-top: calc(var(--space-9) + var(--space-4));
+}
+/* Running sale total under an office sale's instalment plan (founder decision 2026-11-29). */
+.ops-plan-totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--lun-line);
+  border-radius: var(--radius-m);
+  background: var(--lun-ground);
+  color: var(--lun-ink);
+  font-variant-numeric: tabular-nums;
+}
+.ops-plan-totals:empty {
+  display: none;
+}
+.ops-plan-totals > p:first-child {
+  font-weight: 600;
+}
 /* Shop order on the admin Products list: the place, then up and down (founder decision 2026-11-28). */
 .ops-order {
   display: flex;
@@ -3786,6 +3826,86 @@ body {
 .ops-order-button {
   min-width: 44px;
   padding-inline: 0;
+}
+
+/* Home banners (/ops/banners): one card per banner, the desktop and phone
+   images side by side, previews shown as they are (never tinted). */
+.ops-banner-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ops-banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.ops-banner-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ops-banner-alt {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ops-banner-images {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.ops-banner-figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+.ops-banner-figure:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 36rem;
+}
+.ops-banner-desktop {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1920 / 733;
+  object-fit: cover;
+  border-radius: var(--radius-m);
+  background: var(--lun-gold-pale);
+}
+.ops-banner-mobile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-9);
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-m);
+  background: var(--lun-gold-pale);
+}
+.ops-banner-missing {
+  padding: var(--space-2);
+  font: var(--type-fine) var(--font-body);
+  color: var(--lun-ink);
+  text-align: center;
+}
+.ops-banner-edit > summary {
+  cursor: pointer;
+  width: fit-content;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.ops-banner-edit[open] > summary {
+  margin-bottom: var(--space-3);
 }
 .ops-colour-input {
   min-height: var(--control-height-md);

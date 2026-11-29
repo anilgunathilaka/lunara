@@ -8,6 +8,8 @@ import { FlashReveal } from './FlashReveal';
 export type OpsSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 const ERROR_CODES = [
+  'bannerImage',
+  'bannersFull',
   'customerHasSales',
   'invalid',
   'conflict',

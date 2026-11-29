@@ -9,6 +9,7 @@ import { formatPriceLKR } from '@/lib/pricing/format';
 import { OpsFlash, type OpsSearchParams } from '../../shared';
 import { ItemRows, type ItemOption } from './ItemRows';
 import { InstalmentRows } from './InstalmentRows';
+import { PlanTotals } from './PlanTotals';
 
 /**
  * Record a sale made in the office (docs/4-architecture.md §3.13). Items
@@ -26,6 +27,8 @@ export default async function OpsNewOfficeSalePage({ params, searchParams }: { p
     label: `${o.name} · ${formatPriceLKR(o.price)} · ${t('inStock', { count: o.available })}`,
     disabled: o.available <= 0,
   });
+  // For the running total only; the server prices the sale itself.
+  const prices = Object.fromEntries([...options.sarees, ...options.jackets].map((o) => [o.value, o.price]));
 
   return (
     <div className="flex flex-col gap-4">
@@ -141,6 +144,21 @@ export default async function OpsNewOfficeSalePage({ params, searchParams }: { p
               remove: t.raw('removeInstalment') as string,
             }}
           />
+          <PlanTotals
+            prices={prices}
+            labels={{
+              chooseItems: t('planChooseItems'),
+              total: t.raw('planTotal') as string,
+              totalDetail: t.raw('planTotalDetail') as string,
+              even: t.raw('planEven') as string,
+              rest: t.raw('planRest') as string,
+              entered: t.raw('planEntered') as string,
+              short: t.raw('planShort') as string,
+              over: t.raw('planOver') as string,
+              match: t('planMatch'),
+              partial: t('planPartial'),
+            }}
+          />
         </fieldset>
 
         <fieldset>
@@ -150,7 +168,10 @@ export default async function OpsNewOfficeSalePage({ params, searchParams }: { p
               <label className="field-label" htmlFor="firstPayment">
                 {t('amountPaidToday')}
               </label>
-              <input id="firstPayment" name="firstPayment" type="number" min={0} step={1} defaultValue={0} className="input ops-number-input" />
+              <input id="firstPayment" name="firstPayment" type="number" min={0} step={1} defaultValue={0} className="input ops-number-input" aria-describedby="firstPayment-hint" />
+              <p id="firstPayment-hint" className="field-message">
+                {t('paidNowHint')}
+              </p>
             </div>
             <div className="flex flex-col gap-1">
               <label className="field-label" htmlFor="firstMethod">

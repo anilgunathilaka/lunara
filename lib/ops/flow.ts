@@ -25,7 +25,9 @@ export type OpsErrorCode =
   | 'phoneTaken'
   | 'customerHasSales'
   | 'planDates'
-  | 'planMismatch';
+  | 'planMismatch'
+  | 'bannerImage'
+  | 'bannersFull';
 
 export class OpsError extends Error {
   constructor(readonly code: OpsErrorCode) {

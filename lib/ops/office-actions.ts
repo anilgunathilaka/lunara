@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { normaliseSriLankanMobile, type QuoteLineInput } from '@/lib/commerce/cart-ref';
 import { buildQuote } from '@/lib/commerce/quote';
-import { MAX_INSTALMENTS, OFFICE_ITEM_ROWS, balanceOf, dateOnly, splitEvenly, todayInSriLanka } from '@/lib/office/plan';
+import { MAX_INSTALMENTS, OFFICE_ITEM_ROWS, balanceOf, dateOnly, fillPlan, todayInSriLanka } from '@/lib/office/plan';
 import { getPrisma } from '@/lib/prisma';
 import { moveStock } from '@/lib/stock/movements';
 import { OpsError, back, checkbox, langOf, run } from './flow';
@@ -44,7 +44,7 @@ async function audit(tx: Tx, actor: string, action: string, entityId: string, af
 
 const str = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
 
-/** Planned instalments from the form: due dates always, amounts either all given or all blank (split evenly). */
+/** Planned instalments from the form: due dates always; blank amounts share what the typed ones leave (fillPlan). */
 function readPlan(form: FormData, total: number, soldOn: string): { seq: number; dueDate: Date; amount: number }[] {
   const count = Number(str(form, 'instalments'));
   if (!Number.isInteger(count) || count < 1 || count > MAX_INSTALMENTS) throw new OpsError('invalid');
@@ -64,11 +64,8 @@ function readPlan(form: FormData, total: number, soldOn: string): { seq: number;
   }
   // Due dates run forward from the sale.
   if (dues[0]! < soldOn || dues.some((d, i) => i > 0 && d < dues[i - 1]!)) throw new OpsError('planDates');
-  let final: number[];
-  if (amounts.every((a) => a === null)) final = splitEvenly(total, count);
-  else if (amounts.every((a) => a !== null)) final = amounts as number[];
-  else throw new OpsError('planMismatch');
-  if (final.reduce((n, a) => n + a, 0) !== total || final.some((a) => a <= 0)) throw new OpsError('planMismatch');
+  const final = fillPlan(total, amounts);
+  if (!final || final.reduce((n, a) => n + a, 0) !== total || final.some((a) => a <= 0)) throw new OpsError('planMismatch');
   return final.map((amount, i) => ({ seq: i + 1, dueDate: dateOnly(dues[i]!), amount }));
 }
 

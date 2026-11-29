@@ -10,6 +10,8 @@ export interface HeroSlide {
   href: string;
   image: {
     src: string;
+    /** Phone banner (set in /ops/banners); without one, phones crop `src` around `focus`. */
+    mobileSrc?: string | null;
     alt: string;
     /** Where the subject sits, so a narrow crop keeps it in frame. */
     focus?: 'start' | 'center' | 'end';
@@ -138,6 +140,21 @@ export function HeroShowcase({ slides: firstSlides, more, labels }: HeroShowcase
                 inert={!isActive}
               >
                 <div className="hero-slide-media">
+                  {slide.image.mobileSrc ? (
+                    // Two banners, one per screen: art direction needs <picture>, which
+                    // next/image doesn't render. Both are already sized (unoptimized).
+                    <picture className="hero-slide-picture">
+                      <source media="(max-width: 767px)" srcSet={slide.image.mobileSrc} />
+                      <img
+                        src={slide.image.src}
+                        alt={slide.image.alt}
+                        className={cn('hero-slide-image', slide.image.focus === 'end' && 'hero-slide-image-end', slide.image.focus === 'start' && 'hero-slide-image-start')}
+                        fetchPriority={i === 0 ? 'high' : undefined}
+                        loading="eager"
+                        decoding="async"
+                      />
+                    </picture>
+                  ) : (
                   <Image
                     src={slide.image.src}
                     alt={slide.image.alt}
@@ -153,6 +170,7 @@ export function HeroShowcase({ slides: firstSlides, more, labels }: HeroShowcase
                       slide.image.focus === 'start' && 'hero-slide-image-start',
                     )}
                   />
+                  )}
                 </div>
               </div>
             );

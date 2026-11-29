@@ -9,7 +9,7 @@ import { getHomeTopSellVisible } from '@/lib/site/settings';
 import { categoryNamer } from '@/lib/catalogue/category-label';
 import type { CatalogueProduct } from '@/lib/catalogue/types';
 import { HeroShowcase, type HeroMore, type HeroSlide } from '@/components/home/HeroShowcase';
-import { HERO_BANNERS } from '@/lib/home/hero';
+import { heroBannersFor } from '@/lib/home/banners';
 import { FactMarquee } from '@/components/home/FactMarquee';
 import { ProductRail } from '@/components/home/ProductRail';
 import { HomeFilm } from '@/components/home/HomeFilm';
@@ -99,9 +99,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   // Featured sarees for the hero card; until there are any, the hero photograph.
   // Founder banners first, then featured sarees, four slides at most (founder decision 2026-11-10).
-  const bannerSlides: HeroSlide[] = HERO_BANNERS.map((banner) => ({
-    href: '/shop',
-    image: { src: banner.src, alt: t(`hero.banners.${banner.altKey}`), focus: banner.focus, unoptimized: true },
+  // Set by the admin in /ops/banners (founder decision 2026-11-29): a desktop and a phone image each.
+  const bannerSlides: HeroSlide[] = (await heroBannersFor(locale)).map((banner) => ({
+    href: banner.href,
+    image: { src: banner.src, mobileSrc: banner.mobileSrc, alt: banner.alt, focus: banner.focus, unoptimized: true },
     title: t('hero.shopCurated'),
   }));
   // With no banner, the hero photograph stands in until the sarees arrive.
