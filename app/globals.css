@@ -4623,6 +4623,16 @@ body {
   }
 }
 
+/* "Facebook" beside a sale made there (founder decision 2026-11-30). */
+.ops-channel-tag {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--lun-plum);
+  border-radius: var(--radius-full);
+  font: var(--type-label) var(--font-body);
+  font-weight: var(--weight-medium);
+  color: var(--lun-plum);
+}
 /* Office sales totals (founder decision 2026-11-29): label and amount rows in a card. */
 .ops-summary-list {
   display: flex;

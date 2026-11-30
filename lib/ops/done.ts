@@ -42,6 +42,7 @@ export const OPS_DONE_CODES = [
   'bannerUpdated',
   'bannerMoved',
   'bannerDeleted',
+  'deliveryUpdated',
 ] as const;
 
 export type OpsDoneCode = (typeof OPS_DONE_CODES)[number];

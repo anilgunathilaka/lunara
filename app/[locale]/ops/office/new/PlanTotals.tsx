@@ -68,7 +68,9 @@ export function PlanTotals({ prices = NO_PRICES, fixed, labels }: PlanTotalsProp
       }
       const discount = Math.max(0, Math.floor(num(field('discount')?.value)));
       if (fixedTotal !== undefined) subtotal = fixedTotal;
-      const total = fixedTotal ?? Math.max(0, subtotal - discount);
+      // A Facebook sale's delivery charge is part of the total (founder decision 2026-11-30).
+      const delivery = field('channel')?.value === 'facebook' ? Math.max(0, Math.floor(num(field('deliveryCharge')?.value))) : 0;
+      const total = fixedTotal ?? Math.max(0, subtotal - discount + delivery);
       const count = Math.floor(num(field('instalments')?.value));
       const amounts = Array.from({ length: count }, (_, i) => {
         const raw = field(`amount_${i + 1}`)?.value.trim() ?? '';

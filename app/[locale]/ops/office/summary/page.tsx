@@ -3,6 +3,7 @@ import { Link } from '@/i18n/navigation';
 import { officeSummary } from '@/lib/ops/office';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatPriceLKR } from '@/lib/pricing/format';
+import { isPaymentMethod } from '@/lib/office/channels';
 
 /**
  * Office sales totals (founder decision 2026-11-29): what has been sold in
@@ -18,7 +19,7 @@ export default async function OpsOfficeSummaryPage({ params }: { params: Promise
   const { totals } = data;
   const percent = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
   const month = (ym: string) => new Intl.DateTimeFormat(locale === 'si' ? 'si-LK' : locale === 'ta' ? 'ta-LK' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${ym}-01T00:00:00Z`));
-  const methodLabel = (m: string) => (['cash', 'bank_transfer', 'card', 'other'].includes(m) ? tOffice(`methods.${m as 'cash'}`) : m);
+  const methodLabel = (m: string) => (isPaymentMethod(m) ? tOffice(`methods.${m}`) : m);
 
   return (
     <div className="flex flex-col gap-5">
@@ -59,6 +60,44 @@ export default async function OpsOfficeSummaryPage({ params }: { params: Promise
       <p className="field-message">{t('check', { sold: formatPriceLKR(totals.sold), received: formatPriceLKR(totals.received), owed: formatPriceLKR(totals.outstanding) })}</p>
 
       <div className="ops-grid">
+        <section className="ops-card ops-grid-full" aria-labelledby="by-channel">
+          <div className="ops-card-head">
+            <h2 id="by-channel" className="ops-card-title">
+              {t('byChannel')}
+            </h2>
+          </div>
+          <div className="ops-table-wrap">
+            <table className="ops-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('channel')}</th>
+                  <th scope="col">{t('sales')}</th>
+                  <th scope="col">{t('pieces')}</th>
+                  <th scope="col">{t('sold')}</th>
+                  <th scope="col">{t('received')}</th>
+                  <th scope="col">{t('owed')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.byChannel.map((row) => (
+                  <tr key={row.channel}>
+                    <td>
+                      <Link href={`/ops/office?show=all&via=${row.channel}` as '/ops/office'} className="focus-ring">
+                        {tOffice(`channels.${row.channel}`)}
+                      </Link>
+                    </td>
+                    <td>{row.sales}</td>
+                    <td>{row.pieces}</td>
+                    <td>{formatPriceLKR(row.sold)}</td>
+                    <td>{formatPriceLKR(row.received)}</td>
+                    <td>{formatPriceLKR(row.owed)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <section className="ops-card ops-grid-full" aria-labelledby="by-saree">
           <div className="ops-card-head">
             <h2 id="by-saree" className="ops-card-title">

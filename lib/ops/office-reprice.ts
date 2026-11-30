@@ -63,7 +63,8 @@ export async function followPriceDrop(
     if (nextPrices.every((p, i) => p === sale.lines[i]!.unitPrice)) continue;
 
     const subtotal = sale.lines.reduce((n, line, i) => n + nextPrices[i]! * line.quantity, 0);
-    const total = subtotal - sale.discount;
+    // A Facebook sale's delivery charge stays part of the total (founder decision 2026-11-30).
+    const total = subtotal - sale.discount + sale.deliveryCharge;
     const before = { subtotal: sale.subtotal, total: sale.total, lines: sale.lines.map((l) => l.unitPrice), instalments: sale.instalments.map((i) => i.amount) };
     const covered = applyPayments(sale.instalments, balance.paid, today).map((i) => i.covered);
     const plan = total >= balance.paid && sale.discount <= subtotal ? shrinkPlan(before.instalments, covered, total) : null;

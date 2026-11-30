@@ -26,6 +26,19 @@ export default async function OpsOfficeCustomerPage({ params, searchParams }: { 
       </Link>
       <h2 className="checkout-step-title">{customer.name}</h2>
       {customer.office && <p className="ops-muted">{t('officeLine', { office: customer.office })}</p>}
+      {(customer.facebookName || customer.facebookUrl) && (
+        <p className="ops-muted">
+          {t('facebookName')}: {customer.facebookName ?? '—'}
+          {customer.facebookUrl && (
+            <>
+              {' · '}
+              <a href={customer.facebookUrl} target="_blank" rel="noopener noreferrer" className="text-link">
+                {t('facebookOpen')}
+              </a>
+            </>
+          )}
+        </p>
+      )}
       <OpsFlash searchParams={query} />
 
       <dl className="ops-cost-summary">
@@ -133,6 +146,30 @@ export default async function OpsOfficeCustomerPage({ params, searchParams }: { 
                 {t('address')}
               </label>
               <input id="address" name="address" className="input" maxLength={500} defaultValue={customer.address ?? ''} />
+            </div>
+          </div>
+          {/* The customer on Facebook (founder decision 2026-11-30). */}
+          <div className="ops-form-row">
+            <div className="flex flex-col gap-1">
+              <label className="field-label" htmlFor="facebookName">
+                {t('facebookName')}
+              </label>
+              <input id="facebookName" name="facebookName" className="input" maxLength={120} autoComplete="off" defaultValue={customer.facebookName ?? ''} />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label className="field-label" htmlFor="facebookUrl">
+                {t('facebookUrl')}
+              </label>
+              <input
+                id="facebookUrl"
+                name="facebookUrl"
+                type="url"
+                inputMode="url"
+                className="input"
+                maxLength={300}
+                placeholder="https://facebook.com/…"
+                defaultValue={customer.facebookUrl ?? ''}
+              />
             </div>
           </div>
           <label className="field-label" htmlFor="note">

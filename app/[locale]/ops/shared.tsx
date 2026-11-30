@@ -35,6 +35,9 @@ const ERROR_CODES = [
   'jacketColour',
   'jacketPrice',
   'jacketStock',
+  'officeRequired',
+  'deliveryRequired',
+  'facebookUrl',
 ] as const;
 
 /**

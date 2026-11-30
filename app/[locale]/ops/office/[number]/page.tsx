@@ -3,7 +3,8 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/primitives/Button';
 import { MAX_INSTALMENTS, dayOf } from '@/lib/office/plan';
-import { cancelOfficeSaleAction, recordPaymentAction, updatePlanAction, voidPaymentAction } from '@/lib/ops/office-actions';
+import { cancelOfficeSaleAction, recordPaymentAction, updateDeliveryAction, updatePlanAction, voidPaymentAction } from '@/lib/ops/office-actions';
+import { PAYMENT_METHODS } from '@/lib/office/channels';
 import { officeSaleDetail } from '@/lib/ops/office';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatDate, formatDateTime } from '@/lib/format/date';
@@ -38,7 +39,8 @@ export default async function OpsOfficeSalePage({ params, searchParams }: { para
         {sale.number} · {active ? (balance.outstanding <= 0 ? t('fullyPaid') : t('open')) : t('cancelled')}
       </h2>
       <p className="field-message ops-muted">
-        {formatDate(sale.soldOn, locale)} · {t('soldBy', { who: sale.soldBy })}
+        {sale.channel === 'facebook' && <span className="ops-channel-tag">{t('channels.facebook')}</span>} {formatDate(sale.soldOn, locale)} ·{' '}
+        {t('soldBy', { who: sale.soldBy })}
       </p>
       <OpsFlash searchParams={query} />
 
@@ -80,7 +82,78 @@ export default async function OpsOfficeSalePage({ params, searchParams }: { para
           · <a href={`tel:${sale.customer.phone}`}>{sale.customer.phone}</a>
           {sale.customer.address ? ` · ${sale.customer.address}` : ''}
         </p>
+        {(sale.customer.facebookName || sale.customer.facebookUrl) && (
+          <p className="field-message">
+            {t('facebookName')}: {sale.customer.facebookName ?? '—'}
+            {sale.customer.facebookUrl && (
+              <>
+                {' · '}
+                <a href={sale.customer.facebookUrl} target="_blank" rel="noopener noreferrer" className="text-link">
+                  {t('facebookOpen')}
+                </a>
+              </>
+            )}
+          </p>
+        )}
       </section>
+
+      {/* Facebook sales are posted (founder decision 2026-11-30): where to, by whom, and the tracking number. */}
+      {sale.channel === 'facebook' && (
+        <section className="flex flex-col gap-2" aria-labelledby="delivery">
+          <h3 id="delivery" className="checkout-step-title">
+            {t('deliveryLegend')}
+          </h3>
+          <dl className="ops-cost-summary">
+            <div>
+              <dt>{t('deliveryAddress')}</dt>
+              <dd style={{ whiteSpace: 'pre-line' }}>{sale.deliveryAddress ?? '—'}</dd>
+            </div>
+            <div>
+              <dt>{t('courier')}</dt>
+              <dd>{sale.courier ?? '—'}</dd>
+            </div>
+            <div>
+              <dt>{t('trackingNumber')}</dt>
+              <dd>{sale.trackingNumber ?? t('notPostedYet')}</dd>
+            </div>
+            <div>
+              <dt>{t('deliveryCharge')}</dt>
+              <dd>{formatPriceLKR(sale.deliveryCharge)}</dd>
+            </div>
+          </dl>
+          {active && (
+            <details>
+              <summary className="text-link">{t('editDelivery')}</summary>
+              <form action={updateDeliveryAction} className="ops-form">
+                {hidden}
+                <label className="field-label" htmlFor="deliveryAddress">
+                  {t('deliveryAddress')}
+                </label>
+                <textarea id="deliveryAddress" name="deliveryAddress" className="input" rows={3} required minLength={5} maxLength={500} defaultValue={sale.deliveryAddress ?? ''} />
+                <div className="ops-form-row">
+                  <div className="flex flex-col gap-1">
+                    <label className="field-label" htmlFor="courier">
+                      {t('courier')}
+                    </label>
+                    <input id="courier" name="courier" className="input" maxLength={80} defaultValue={sale.courier ?? ''} placeholder={t('courierHint')} />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="field-label" htmlFor="trackingNumber">
+                      {t('trackingNumber')}
+                    </label>
+                    <input id="trackingNumber" name="trackingNumber" className="input" maxLength={80} defaultValue={sale.trackingNumber ?? ''} />
+                  </div>
+                </div>
+                <div>
+                  <Button type="submit" variant="secondary">
+                    {t('saveDelivery')}
+                  </Button>
+                </div>
+              </form>
+            </details>
+          )}
+        </section>
+      )}
 
       <section className="flex flex-col gap-2" aria-labelledby="items">
         <h3 id="items" className="checkout-step-title">
@@ -124,6 +197,12 @@ export default async function OpsOfficeSalePage({ params, searchParams }: { para
               <dd>
                 − {formatPriceLKR(sale.discount)} · {sale.discountReason}
               </dd>
+            </div>
+          )}
+          {sale.deliveryCharge > 0 && (
+            <div>
+              <dt>{t('deliveryCharge')}</dt>
+              <dd>+ {formatPriceLKR(sale.deliveryCharge)}</dd>
             </div>
           )}
           <div>
@@ -187,7 +266,7 @@ export default async function OpsOfficeSalePage({ params, searchParams }: { para
                   {t('method')}
                 </label>
                 <select id="method" name="method" className="input" defaultValue="cash">
-                  {(['cash', 'bank_transfer', 'card', 'other'] as const).map((m) => (
+                  {PAYMENT_METHODS.map((m) => (
                     <option key={m} value={m}>
                       {t(`methods.${m}`)}
                     </option>

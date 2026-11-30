@@ -10,11 +10,15 @@ import { OpsFlash, type OpsSearchParams } from '../../shared';
 import { ItemRows, type ItemOption } from './ItemRows';
 import { InstalmentRows } from './InstalmentRows';
 import { PlanTotals } from './PlanTotals';
+import { ShowWhen } from '../../ShowWhen';
+import { PAYMENT_METHODS } from '@/lib/office/channels';
 
 /**
  * Record a sale made in the office (docs/4-architecture.md §3.13). Items
  * are chosen from the live catalogue at shop prices; the server prices the
- * sale, takes the stock and saves the instalment plan.
+ * sale, takes the stock and saves the instalment plan. Facebook sales use
+ * the same form (founder decision 2026-11-30): "Sold via" Facebook asks for
+ * the customer's Facebook name and the delivery details instead of an office.
  */
 export default async function OpsNewOfficeSalePage({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: OpsSearchParams }) {
   const { locale } = await params;
@@ -22,6 +26,7 @@ export default async function OpsNewOfficeSalePage({ params, searchParams }: { p
   await requireStaffPage(locale, `/${locale}/ops/office/new`);
   const [options, offices, query, t] = await Promise.all([officeItemOptions(), officeNames(), searchParams, getTranslations('ops.office')]);
   const today = todayInSriLanka();
+  const via = query.via === 'facebook' ? 'facebook' : 'office';
   const option = (o: { value: string; name: string; price: number; available: number }): ItemOption => ({
     value: o.value,
     label: `${o.name} · ${formatPriceLKR(o.price)} · ${t('inStock', { count: o.available })}`,
@@ -42,6 +47,17 @@ export default async function OpsNewOfficeSalePage({ params, searchParams }: { p
         <input type="hidden" name="locale" value={locale} />
 
         <fieldset>
+          <legend>{t('channelLegend')}</legend>
+          <label className="field-label" htmlFor="channel">
+            {t('channel')}
+          </label>
+          <select id="channel" name="channel" className="input" defaultValue={via}>
+            <option value="office">{t('channels.office')}</option>
+            <option value="facebook">{t('channels.facebook')}</option>
+          </select>
+        </fieldset>
+
+        <fieldset>
           <legend>{t('customer')}</legend>
           <p className="field-message">{t('customerNote')}</p>
           <div className="ops-form-row">
@@ -58,18 +74,37 @@ export default async function OpsNewOfficeSalePage({ params, searchParams }: { p
               <input id="phone" name="phone" type="tel" inputMode="tel" className="input" required maxLength={20} placeholder="07X XXX XXXX" autoComplete="off" />
             </div>
           </div>
-          <div className="ops-form-row">
-            <div className="flex flex-col gap-1">
-              <label className="field-label" htmlFor="office">
-                {t('office')}
-              </label>
-              <input id="office" name="office" className="input" required minLength={2} maxLength={120} autoComplete="off" list="office-names" placeholder={t('officeHint')} />
-              <datalist id="office-names">
-                {offices.map((o) => (
-                  <option key={o} value={o} />
-                ))}
-              </datalist>
+          <ShowWhen field="channel" value="facebook">
+            <div className="ops-form-row">
+              <div className="flex flex-col gap-1">
+                <label className="field-label" htmlFor="facebookName">
+                  {t('facebookName')}
+                </label>
+                <input id="facebookName" name="facebookName" className="input" maxLength={120} autoComplete="off" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className="field-label" htmlFor="facebookUrl">
+                  {t('facebookUrl')}
+                </label>
+                <input id="facebookUrl" name="facebookUrl" type="url" inputMode="url" className="input" maxLength={300} placeholder="https://facebook.com/…" autoComplete="off" />
+              </div>
             </div>
+          </ShowWhen>
+          <div className="ops-form-row">
+            {/* Required for office sales: checked on save, as it is hidden for Facebook ones. */}
+            <ShowWhen field="channel" value="office">
+              <div className="flex flex-col gap-1">
+                <label className="field-label" htmlFor="office">
+                  {t('office')}
+                </label>
+                <input id="office" name="office" className="input" minLength={2} maxLength={120} autoComplete="off" list="office-names" placeholder={t('officeHint')} />
+                <datalist id="office-names">
+                  {offices.map((o) => (
+                    <option key={o} value={o} />
+                  ))}
+                </datalist>
+              </div>
+            </ShowWhen>
             <div className="flex flex-col gap-1">
               <label className="field-label" htmlFor="address">
                 {t('address')}
@@ -129,6 +164,37 @@ export default async function OpsNewOfficeSalePage({ params, searchParams }: { p
           <input id="note" name="note" className="input" maxLength={500} />
         </fieldset>
 
+        <ShowWhen field="channel" value="facebook">
+          <fieldset>
+            <legend>{t('deliveryLegend')}</legend>
+            <label className="field-label" htmlFor="deliveryAddress">
+              {t('deliveryAddress')}
+            </label>
+            <textarea id="deliveryAddress" name="deliveryAddress" className="input" rows={3} maxLength={500} placeholder={t('deliveryAddressHint')} />
+            <div className="ops-form-row">
+              <div className="flex flex-col gap-1">
+                <label className="field-label" htmlFor="courier">
+                  {t('courier')}
+                </label>
+                <input id="courier" name="courier" className="input" maxLength={80} placeholder={t('courierHint')} />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className="field-label" htmlFor="trackingNumber">
+                  {t('trackingNumber')}
+                </label>
+                <input id="trackingNumber" name="trackingNumber" className="input" maxLength={80} />
+              </div>
+              <div className="flex flex-col gap-1">
+                <label className="field-label" htmlFor="deliveryCharge">
+                  {t('deliveryCharge')}
+                </label>
+                <input id="deliveryCharge" name="deliveryCharge" type="number" min={0} step={1} defaultValue={0} className="input ops-number-input" />
+              </div>
+            </div>
+            <p className="field-message">{t('deliveryNote')}</p>
+          </fieldset>
+        </ShowWhen>
+
         <fieldset>
           <legend>{t('planLegend')}</legend>
           <p className="field-message">{t('planNote')}</p>
@@ -178,7 +244,7 @@ export default async function OpsNewOfficeSalePage({ params, searchParams }: { p
                 {t('method')}
               </label>
               <select id="firstMethod" name="firstMethod" className="input" defaultValue="cash">
-                {(['cash', 'bank_transfer', 'card', 'other'] as const).map((m) => (
+                {PAYMENT_METHODS.map((m) => (
                   <option key={m} value={m}>
                     {t(`methods.${m}`)}
                   </option>
