@@ -126,6 +126,12 @@ export async function SaleView({ params, searchParams, channel }: { params: Prom
               <dd>{formatPriceLKR(sale.deliveryCharge)}</dd>
             </div>
           </dl>
+          {/* A slip to print and put on the parcel (founder decision 2026-11-30). */}
+          <div>
+            <Link href={`/ops/facebook/${sale.number}/slip`} className="btn focus-ring btn-secondary btn-sm">
+              {t('slipPrint')}
+            </Link>
+          </div>
           {active && (
             <details>
               <summary className="text-link">{t('editDelivery')}</summary>

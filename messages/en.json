@@ -1321,7 +1321,14 @@
       "facebookSummary": "Facebook sales totals",
       "facebookCustomers": "Facebook customers",
       "noFacebookCustomers": "No Facebook customers yet.",
-      "noneFacebook": "No Facebook sales here."
+      "noneFacebook": "No Facebook sales here.",
+      "slipPrint": "Print delivery slip",
+      "slipTitle": "Delivery slip",
+      "slipBack": "Back to the sale",
+      "slipTo": "Deliver to",
+      "slipCollect": "Collect on delivery: {amount}",
+      "slipPaid": "Paid in full: nothing to collect",
+      "slipUnstitched": "Ships unstitched"
     },
     "navGroup": {
       "sales": "Sales",

@@ -1321,7 +1321,14 @@
       "facebookSummary": "Facebook விற்பனை மொத்தங்கள்",
       "facebookCustomers": "Facebook வாடிக்கையாளர்கள்",
       "noFacebookCustomers": "இன்னும் Facebook வாடிக்கையாளர்கள் இல்லை.",
-      "noneFacebook": "இங்கே Facebook விற்பனைகள் இல்லை."
+      "noneFacebook": "இங்கே Facebook விற்பனைகள் இல்லை.",
+      "slipPrint": "விநியோகச் சீட்டை அச்சிடு",
+      "slipTitle": "விநியோகச் சீட்டு",
+      "slipBack": "விற்பனைக்குத் திரும்பு",
+      "slipTo": "விநியோகிக்க வேண்டியது",
+      "slipCollect": "விநியோகத்தின்போது பெற வேண்டியது: {amount}",
+      "slipPaid": "முழுமையாகச் செலுத்தப்பட்டது: பெற வேண்டியது இல்லை",
+      "slipUnstitched": "தையல் இல்லாமல் அனுப்பப்படும்"
     },
     "navGroup": {
       "sales": "விற்பனை",
