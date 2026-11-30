@@ -31,6 +31,7 @@ export type InventoryRow = {
   state: 'in' | 'low' | 'out';
   soldOnline: number;
   soldOffice: number;
+  soldFacebook: number;
   unitCost: number | null;
   unitPrice: number;
   costValue: number | null;
@@ -50,9 +51,9 @@ async function soldOnlineBySku(): Promise<Map<string, number>> {
   return new Map(rows.map((r) => [r.sku, Number(r.units)]));
 }
 
-export async function inventoryRows(): Promise<{ rows: InventoryRow[]; totals: { units: number; soldOnline: number; soldOffice: number; costValue: number; priceValue: number; missingCost: number } }> {
+export async function inventoryRows(): Promise<{ rows: InventoryRow[]; totals: { units: number; soldOnline: number; soldOffice: number; soldFacebook: number; costValue: number; priceValue: number; missingCost: number } }> {
   const prisma = getPrisma();
-  const [items, sold, office] = await Promise.all([
+  const [items, sold, office, facebook] = await Promise.all([
     prisma.stockItem.findMany({
       relationLoadStrategy: 'join',
       orderBy: { sku: 'asc' },
@@ -63,7 +64,8 @@ export async function inventoryRows(): Promise<{ rows: InventoryRow[]; totals: {
       },
     }),
     soldOnlineBySku(),
-    soldInOfficeBySku(),
+    soldInOfficeBySku('office'),
+    soldInOfficeBySku('facebook'),
   ]);
 
   const rows: InventoryRow[] = items.map((item) => {
@@ -88,6 +90,7 @@ export async function inventoryRows(): Promise<{ rows: InventoryRow[]; totals: {
       state: availabilityOf(item).state,
       soldOnline: sold.get(item.sku) ?? 0,
       soldOffice: office.get(item.sku) ?? 0,
+      soldFacebook: facebook.get(item.sku) ?? 0,
       unitCost,
       unitPrice,
       costValue: unitCost === null ? null : unitCost * item.quantity,
@@ -102,6 +105,7 @@ export async function inventoryRows(): Promise<{ rows: InventoryRow[]; totals: {
       units: rows.reduce((n, r) => n + r.quantity, 0),
       soldOnline: rows.reduce((n, r) => n + r.soldOnline, 0),
       soldOffice: rows.reduce((n, r) => n + r.soldOffice, 0),
+      soldFacebook: rows.reduce((n, r) => n + r.soldFacebook, 0),
       costValue: rows.reduce((n, r) => n + (r.costValue ?? 0), 0),
       priceValue: rows.reduce((n, r) => n + r.priceValue, 0),
       missingCost: rows.filter((r) => r.unitCost === null && r.quantity > 0).length,

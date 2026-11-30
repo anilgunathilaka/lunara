@@ -3,6 +3,7 @@
 import { Trash2 } from 'lucide-react';
 import { Button } from '@/components/primitives/Button';
 import { deleteOfficeCustomerAction } from '@/lib/ops/office-actions';
+import type { SaleChannel } from '@/lib/office/channels';
 
 /**
  * Deletes an office customer who has no sales, after the browser's own
@@ -11,6 +12,7 @@ import { deleteOfficeCustomerAction } from '@/lib/ops/office-actions';
 export function DeleteCustomerButton({
   id,
   locale,
+  channel,
   label,
   confirmText,
   ariaLabel,
@@ -18,6 +20,7 @@ export function DeleteCustomerButton({
 }: {
   id: string;
   locale: string;
+  channel: SaleChannel;
   label: string;
   confirmText: string;
   ariaLabel?: string;
@@ -32,6 +35,7 @@ export function DeleteCustomerButton({
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="channel" value={channel} />
       <Button type="submit" variant="danger" size={size} aria-label={ariaLabel}>
         <Trash2 className="icon icon-inline" aria-hidden="true" />
         {label}

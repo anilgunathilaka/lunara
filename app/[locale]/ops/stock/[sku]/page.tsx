@@ -66,6 +66,10 @@ export default async function OpsStockHistoryPage({
           <dd>{row.soldOffice}</dd>
         </div>
         <div>
+          <dt>{tInv('soldFacebook')}</dt>
+          <dd>{row.soldFacebook}</dd>
+        </div>
+        <div>
           <dt>{tInv('valueAtCost')}</dt>
           <dd>{row.costValue === null ? tInv('noCost') : formatPriceLKR(row.costValue)}</dd>
         </div>

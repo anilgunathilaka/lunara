@@ -697,7 +697,8 @@
       "costs": "පිරිවැය",
       "office": "Office විකුණුම්",
       "overview": "දළ විශ්ලේෂණය",
-      "subscribers": "දායකයන්"
+      "subscribers": "දායකයන්",
+      "facebook": "Facebook විකුණුම්"
     },
     "columns": {
       "number": "ඇණවුම",
@@ -1151,7 +1152,8 @@
       },
       "soldOffice": "Office එකේ විකිණුණු",
       "pairedWith": "සමඟ එන සාරි: {names}",
-      "pairedWithNone": "විකිණීමේ ඇති කිසිදු සාරියක් සමඟ නැත"
+      "pairedWithNone": "විකිණීමේ ඇති කිසිදු සාරියක් සමඟ නැත",
+      "soldFacebook": "Facebook හරහා විකුණූ"
     },
     "office": {
       "newSale": "අලුත් office විකුණුමක්",
@@ -1297,14 +1299,10 @@
       "soldTotal": "විකුණූ මුළු මුදල",
       "receivedTotal": "ලැබුණු මුදල",
       "newFacebookSale": "නව Facebook විකුණුමක්",
-      "channelLegend": "විකුණූ ආකාරය",
-      "channel": "කොහේද විකුණුවේ?",
       "channels": {
         "office": "කාර්යාලය",
         "facebook": "Facebook"
       },
-      "channelsBoth": "කාර්යාලය සහ Facebook",
-      "channelFilterLabel": "පෙන්විය යුතු විකුණුම්",
       "facebookName": "Facebook නම",
       "facebookUrl": "Facebook profile link එක",
       "facebookOpen": "Facebook profile එක විවෘත කරන්න",
@@ -1318,7 +1316,12 @@
       "deliveryNote": "බෙදාහැරීමේ ගාස්තුව විකුණුමේ මුළු මුදලට එකතු වේ. Courier සහ tracking අංකය පසුව, විකුණුම් පිටුවෙන් එකතු කළ හැක.",
       "notPostedYet": "තවම යවා නැත",
       "editDelivery": "බෙදාහැරීමේ විස්තර සංස්කරණය කරන්න",
-      "saveDelivery": "බෙදාහැරීමේ විස්තර සුරකින්න"
+      "saveDelivery": "බෙදාහැරීමේ විස්තර සුරකින්න",
+      "backFacebook": "Facebook විකුණුම් වෙත ආපසු",
+      "facebookSummary": "Facebook විකුණුම් එකතුව",
+      "facebookCustomers": "Facebook පාරිභෝගිකයින්",
+      "noFacebookCustomers": "තවම Facebook පාරිභෝගිකයින් නැත.",
+      "noneFacebook": "මෙහි Facebook විකුණුම් නැත."
     },
     "navGroup": {
       "sales": "විකුණුම්",
@@ -1347,7 +1350,9 @@
         "officeDue": "Office ගෙවිය යුතු ශේෂය",
         "officeOverdue": "{amount} කල් ඉකුත් වී ඇත",
         "officeNoneOverdue": "කල් ඉකුත් වූ කිසිවක් නැත",
-        "officeTotals": "Office sales සාරාංශය"
+        "officeTotals": "Office sales සාරාංශය",
+        "facebookDue": "Facebook ලැබිය යුතු ශේෂය",
+        "facebookTotals": "Facebook විකුණුම් එකතුව"
       },
       "attention": {
         "heading": "අවධානය අවශ්‍යයි",
@@ -1358,7 +1363,8 @@
         "stockLow": "{count, plural, =0 {අඩු තොග කිසිවක් නැත} other {අඩු තොග අයිතම #}}",
         "office": "{count, plural, =0 {කල් ඉකුත් office විකුණුම් නැත} other {කල් ඉකුත් office විකුණුම් #}}",
         "reviews": "{count, plural, =0 {මෙම සතියේ නව සමාලෝචන නැත} other {මෙම සතියේ නව සමාලෝචන #}}",
-        "clear": "හරි"
+        "clear": "හරි",
+        "facebook": "{count, plural, =0 {කල් ඉකුත් වූ Facebook විකුණුම් නැත} one {Facebook විකුණුම් # ක් කල් ඉකුත් වී ඇත} other {Facebook විකුණුම් # ක් කල් ඉකුත් වී ඇත}}"
       },
       "chart": {
         "heading": "ඔන්ලයින් විකුණුම්, පසුගිය දින 30",
@@ -1384,7 +1390,8 @@
         "left": "{count} ක් ඉතිරියි",
         "out": "අවසන්",
         "manage": "තොග කළමනාකරණය"
-      }
+      },
+      "newFacebookSale": "නව Facebook විකුණුමක්"
     },
     "categories": {
       "backToProducts": "නිෂ්පාදන වෙත ආපසු",
@@ -1481,8 +1488,8 @@
       "byMonthNote": "තවම නොගෙවූ වාරික, ගෙවිය යුතු මාසය අනුව.",
       "nothingDue": "එකතු කිරීමට කිසිවක් ඉතිරි නැත.",
       "none": "තවම office sales නැත.",
-      "byChannel": "කාර්යාලය සහ Facebook",
-      "channel": "විකුණූ ආකාරය"
+      "facebookIntro": "Facebook හරහා විකුණූ සියල්ල: මුළු වටිනාකම, ලැබුණු මුදල සහ තවම ලැබිය යුතු මුදල. අවලංගු කළ විකුණුම් ගණන් නොගැනේ.",
+      "facebookNone": "තවම Facebook විකුණුම් නැත."
     }
   },
   "notifications": {

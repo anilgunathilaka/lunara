@@ -8,6 +8,7 @@ import {
   Plus,
   Star,
   Store,
+  ThumbsUp,
   TrendingDown,
   TrendingUp,
   type LucideIcon,
@@ -66,6 +67,12 @@ export default async function OpsDashboardPage({ params }: { params: Promise<{ l
       href: '/ops/office?show=overdue',
       count: data.office.overdueSales,
     },
+    {
+      icon: ThumbsUp,
+      text: t('attention.facebook', { count: data.facebook.overdueSales }),
+      href: '/ops/facebook?show=overdue',
+      count: data.facebook.overdueSales,
+    },
     { icon: Star, text: t('attention.reviews', { count: data.reviewsWeek }), href: '/ops/reviews', count: data.reviewsWeek },
   ];
 
@@ -80,6 +87,10 @@ export default async function OpsDashboardPage({ params }: { params: Promise<{ l
           <Link href="/ops/office/new" className="btn btn-primary btn-sm focus-ring">
             <Plus className="icon icon-inline" aria-hidden="true" />
             {t('newOfficeSale')}
+          </Link>
+          <Link href="/ops/facebook/new" className="btn btn-primary btn-sm focus-ring">
+            <Plus className="icon icon-inline" aria-hidden="true" />
+            {t('newFacebookSale')}
           </Link>
           <Link href="/ops/products/new" className="btn btn-secondary btn-sm focus-ring">
             <Plus className="icon icon-inline" aria-hidden="true" />
@@ -132,6 +143,18 @@ export default async function OpsDashboardPage({ params }: { params: Promise<{ l
           </p>
           <Link href="/ops/office/summary" className="ops-card-link focus-ring">
             {t('kpi.officeTotals')}
+            <ArrowRight className="icon icon-inline" aria-hidden="true" />
+          </Link>
+        </li>
+        {/* Facebook sales, on their own (founder decision 2026-11-30). */}
+        <li className="ops-card ops-kpi">
+          <p className="ops-kpi-label">{t('kpi.facebookDue')}</p>
+          <p className="ops-kpi-value">{formatPriceLKR(data.facebook.outstanding)}</p>
+          <p className="ops-kpi-meta">
+            {data.facebook.overdue > 0 ? t('kpi.officeOverdue', { amount: formatPriceLKR(data.facebook.overdue) }) : t('kpi.officeNoneOverdue')}
+          </p>
+          <Link href="/ops/facebook/summary" className="ops-card-link focus-ring">
+            {t('kpi.facebookTotals')}
             <ArrowRight className="icon icon-inline" aria-hidden="true" />
           </Link>
         </li>

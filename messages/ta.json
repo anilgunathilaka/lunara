@@ -697,7 +697,8 @@
       "costs": "செலவு",
       "office": "அலுவலக விற்பனை",
       "overview": "மேலோட்டம்",
-      "subscribers": "சந்தாதாரர்கள்"
+      "subscribers": "சந்தாதாரர்கள்",
+      "facebook": "Facebook விற்பனைகள்"
     },
     "columns": {
       "number": "ஆர்டர்",
@@ -1151,7 +1152,8 @@
       },
       "soldOffice": "அலுவலகத்தில் விற்றவை",
       "pairedWith": "இதனுடன் வரும் சேலைகள்: {names}",
-      "pairedWithNone": "விற்பனையில் உள்ள எந்தச் சேலையுடனும் இணைக்கப்படவில்லை"
+      "pairedWithNone": "விற்பனையில் உள்ள எந்தச் சேலையுடனும் இணைக்கப்படவில்லை",
+      "soldFacebook": "Facebook இல் விற்றவை"
     },
     "office": {
       "newSale": "புதிய அலுவலக விற்பனை",
@@ -1297,14 +1299,10 @@
       "soldTotal": "மொத்த விற்பனை",
       "receivedTotal": "பெறப்பட்டது",
       "newFacebookSale": "புதிய Facebook விற்பனை",
-      "channelLegend": "விற்ற வழி",
-      "channel": "எங்கே விற்கப்பட்டது?",
       "channels": {
         "office": "அலுவலகம்",
         "facebook": "Facebook"
       },
-      "channelsBoth": "அலுவலகம் மற்றும் Facebook",
-      "channelFilterLabel": "காட்ட வேண்டிய விற்பனைகள்",
       "facebookName": "Facebook பெயர்",
       "facebookUrl": "Facebook profile இணைப்பு",
       "facebookOpen": "Facebook profile ஐத் திற",
@@ -1318,7 +1316,12 @@
       "deliveryNote": "விநியோகக் கட்டணம் விற்பனை மொத்தத்தில் சேர்க்கப்படும். கூரியர் மற்றும் tracking எண்ணை பின்னர் விற்பனைப் பக்கத்தில் சேர்க்கலாம்.",
       "notPostedYet": "இன்னும் அனுப்பப்படவில்லை",
       "editDelivery": "விநியோக விவரங்களைத் திருத்து",
-      "saveDelivery": "விநியோக விவரங்களைச் சேமி"
+      "saveDelivery": "விநியோக விவரங்களைச் சேமி",
+      "backFacebook": "Facebook விற்பனைகளுக்குத் திரும்பு",
+      "facebookSummary": "Facebook விற்பனை மொத்தங்கள்",
+      "facebookCustomers": "Facebook வாடிக்கையாளர்கள்",
+      "noFacebookCustomers": "இன்னும் Facebook வாடிக்கையாளர்கள் இல்லை.",
+      "noneFacebook": "இங்கே Facebook விற்பனைகள் இல்லை."
     },
     "navGroup": {
       "sales": "விற்பனை",
@@ -1347,7 +1350,9 @@
         "officeDue": "அலுவலக நிலுவைத் தொகை",
         "officeOverdue": "{amount} காலாவதியானது",
         "officeNoneOverdue": "காலாவதியானது எதுவும் இல்லை",
-        "officeTotals": "அலுவலக விற்பனை சுருக்கம்"
+        "officeTotals": "அலுவலக விற்பனை சுருக்கம்",
+        "facebookDue": "Facebook நிலுவைத் தொகை",
+        "facebookTotals": "Facebook விற்பனை மொத்தங்கள்"
       },
       "attention": {
         "heading": "கவனம் தேவை",
@@ -1358,7 +1363,8 @@
         "stockLow": "{count, plural, =0 {குறைந்த இருப்பு எதுவும் இல்லை} other {குறைந்த இருப்பு # பொருட்கள்}}",
         "office": "{count, plural, =0 {காலாவதியான அலுவலக விற்பனை இல்லை} other {காலாவதியான # அலுவலக விற்பனைகள்}}",
         "reviews": "{count, plural, =0 {இந்த வாரம் புதிய விமர்சனங்கள் இல்லை} other {இந்த வாரம் # புதிய விமர்சனங்கள்}}",
-        "clear": "சரி"
+        "clear": "சரி",
+        "facebook": "{count, plural, =0 {தாமதமான Facebook விற்பனைகள் இல்லை} one {# Facebook விற்பனை தாமதம்} other {# Facebook விற்பனைகள் தாமதம்}}"
       },
       "chart": {
         "heading": "ஆன்லைன் விற்பனை, கடந்த 30 நாட்கள்",
@@ -1384,7 +1390,8 @@
         "left": "{count} மீதம்",
         "out": "தீர்ந்தது",
         "manage": "இருப்பை நிர்வகி"
-      }
+      },
+      "newFacebookSale": "புதிய Facebook விற்பனை"
     },
     "categories": {
       "backToProducts": "தயாரிப்புகளுக்குத் திரும்பு",
@@ -1481,8 +1488,8 @@
       "byMonthNote": "இன்னும் செலுத்தப்படாத தவணைகள், செலுத்த வேண்டிய மாதப்படி.",
       "nothingDue": "வசூலிக்க எதுவும் இல்லை.",
       "none": "இன்னும் அலுவலக விற்பனைகள் இல்லை.",
-      "byChannel": "அலுவலகம் மற்றும் Facebook",
-      "channel": "விற்ற வழி"
+      "facebookIntro": "Facebook இல் விற்ற அனைத்தும்: மொத்தம், பெறப்பட்டது மற்றும் இன்னும் பெற வேண்டியது. ரத்து செய்யப்பட்ட விற்பனைகள் கணக்கிடப்படாது.",
+      "facebookNone": "இன்னும் Facebook விற்பனைகள் இல்லை."
     }
   },
   "notifications": {
