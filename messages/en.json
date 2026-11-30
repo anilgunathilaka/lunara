@@ -679,7 +679,8 @@
       "bannerAdded": "Banner added. It shows on the home page now.",
       "bannerUpdated": "Banner saved.",
       "bannerMoved": "Order saved. The home page shows the new order.",
-      "bannerDeleted": "Banner deleted."
+      "bannerDeleted": "Banner deleted.",
+      "deliveryUpdated": "Delivery details saved"
     },
     "pricesNote": "Changes apply on the next page load. Customers with the item in their cart see the change marked beside it.",
     "nav": {
@@ -813,7 +814,10 @@
       "jacketPhotoSize": "That photo is larger than 12 MB. Choose a smaller one, or save it at a lower size first.",
       "jacketColour": "The photo’s colour wasn’t worked out. Choose the photo again, wait until it appears, then save.",
       "jacketPrice": "Enter the jacket price as a whole number of rupees, 0 or more.",
-      "jacketStock": "Enter “Starting quantity” and “Warn when stock is at or below” as whole numbers, 0 or more."
+      "jacketStock": "Enter “Starting quantity” and “Warn when stock is at or below” as whole numbers, 0 or more.",
+      "officeRequired": "An office sale needs the office the customer works at.",
+      "deliveryRequired": "A Facebook sale needs a delivery address: enter it, or the customer’s address.",
+      "facebookUrl": "The Facebook link must be a web address, starting with https://"
     },
     "messages": {
       "intro": "WhatsApp and SMS messages to send by hand until those services are connected. Open, send, then mark as sent.",
@@ -1238,7 +1242,8 @@
         "cash": "Cash",
         "bank_transfer": "Bank transfer",
         "card": "Card",
-        "other": "Other"
+        "other": "Other",
+        "cash_on_delivery": "Cash on delivery"
       },
       "reference": "Reference (slip / receipt no.)",
       "saveSale": "Save sale",
@@ -1290,7 +1295,30 @@
       "planPaidSoFar": "Paid so far: {paid}. Payments count towards the instalments in order.",
       "planRest": "Blank instalments share the rest: {amounts}",
       "soldTotal": "Total sold",
-      "receivedTotal": "Received"
+      "receivedTotal": "Received",
+      "newFacebookSale": "New Facebook sale",
+      "channelLegend": "Sold via",
+      "channel": "Where was it sold?",
+      "channels": {
+        "office": "Office",
+        "facebook": "Facebook"
+      },
+      "channelsBoth": "Office and Facebook",
+      "channelFilterLabel": "Show sales from",
+      "facebookName": "Facebook name",
+      "facebookUrl": "Facebook profile link",
+      "facebookOpen": "Open Facebook profile",
+      "deliveryLegend": "Delivery",
+      "deliveryAddress": "Delivery address",
+      "deliveryAddressHint": "Leave empty to use the customer’s address",
+      "courier": "Courier",
+      "courierHint": "e.g. Pronto, Domex, Koombiyo",
+      "trackingNumber": "Tracking number",
+      "deliveryCharge": "Delivery charge (LKR)",
+      "deliveryNote": "The delivery charge is added to the sale total. The courier and tracking number can be added later, on the sale.",
+      "notPostedYet": "Not posted yet",
+      "editDelivery": "Edit delivery details",
+      "saveDelivery": "Save delivery details"
     },
     "navGroup": {
       "sales": "Sales",
@@ -1452,7 +1480,9 @@
       "byMonth": "Still to collect, by month due",
       "byMonthNote": "Instalments not yet paid, by the month they fall due.",
       "nothingDue": "Nothing left to collect.",
-      "none": "No office sales yet."
+      "none": "No office sales yet.",
+      "byChannel": "Office and Facebook",
+      "channel": "Sold via"
     }
   },
   "notifications": {

@@ -7,6 +7,7 @@ import { normaliseSriLankanMobile, type QuoteLineInput } from '@/lib/commerce/ca
 import { buildQuote } from '@/lib/commerce/quote';
 import { MAX_INSTALMENTS, OFFICE_ITEM_ROWS, balanceOf, dateOnly, fillPlan, todayInSriLanka } from '@/lib/office/plan';
 import { getPrisma } from '@/lib/prisma';
+import { PAYMENT_METHODS, SALE_CHANNELS } from '@/lib/office/channels';
 import { moveStock } from '@/lib/stock/movements';
 import { OpsError, back, checkbox, langOf, run } from './flow';
 import { requireStaffAction } from './staff';
@@ -31,6 +32,8 @@ const optionalText = (max: number) =>
     .max(max)
     .optional()
     .transform((v) => (v ? v : null));
+/** A Facebook profile or page link (founder decision 2026-11-30); empty is fine. */
+const facebookUrl = optionalText(300).refine((v) => v === null || /^https?:\/\/\S+$/i.test(v), { message: 'facebookUrl' });
 
 function saleNumber(): string {
   let suffix = '';
@@ -75,15 +78,24 @@ const saleSchema = z.object({
   customerName: z.string().trim().min(2).max(120),
   phone: z.string().max(20),
   address: optionalText(500),
-  // Required on every new sale (founder decision 2026-11-25).
-  office: z.string().trim().min(2).max(120),
+  // Office or Facebook (founder decision 2026-11-30).
+  channel: z.enum(SALE_CHANNELS),
+  // Required on office sales (founder decision 2026-11-25); optional on Facebook ones.
+  office: optionalText(120),
+  facebookName: optionalText(120),
+  facebookUrl,
+  // Facebook sales are posted.
+  deliveryAddress: optionalText(500),
+  courier: optionalText(80),
+  trackingNumber: optionalText(80),
+  deliveryCharge: z.coerce.number().int().min(0).max(100_000),
   customerNote: optionalText(300),
   soldOn: day,
   discount: z.coerce.number().int().min(0).max(10_000_000),
   discountReason: optionalText(200),
   note: optionalText(500),
   firstPayment: z.coerce.number().int().min(0).max(10_000_000),
-  firstMethod: z.enum(['cash', 'bank_transfer', 'card', 'other']),
+  firstMethod: z.enum(PAYMENT_METHODS),
   firstReference: optionalText(100),
 });
 
@@ -96,9 +108,16 @@ export async function createOfficeSaleAction(form: FormData): Promise<void> {
     discount: str(form, 'discount') || 0,
     firstPayment: str(form, 'firstPayment') || 0,
     firstMethod: str(form, 'firstMethod') || 'cash',
+    channel: str(form, 'channel') || 'office',
+    deliveryCharge: str(form, 'deliveryCharge') || 0,
   });
-  if (!parsed.success) back(path, { error: 'invalid' });
+  if (!parsed.success) back(path, { error: parsed.error.issues.some((i) => i.message === 'facebookUrl') ? 'facebookUrl' : 'invalid' });
   const input = parsed.data;
+  const facebook = input.channel === 'facebook';
+  // An office sale needs the office; a Facebook sale needs somewhere to post it.
+  if (!facebook && (!input.office || input.office.length < 2)) back(path, { error: 'officeRequired' });
+  const deliveryAddress = facebook ? (input.deliveryAddress ?? input.address) : null;
+  if (facebook && !deliveryAddress) back(path, { error: 'deliveryRequired' });
   const phone = normaliseSriLankanMobile(input.phone);
   if (!phone) back(path, { error: 'phone' });
   const today = todayInSriLanka();
@@ -130,14 +149,32 @@ export async function createOfficeSaleAction(form: FormData): Promise<void> {
           if (!quote.orderable) throw new OpsError('stock');
           const subtotal = quote.subtotal;
           if (input.discount > subtotal || (input.discount > 0 && !input.discountReason)) throw new OpsError('discount');
-          const total = subtotal - input.discount;
+          // A Facebook sale's delivery charge is part of what the customer pays.
+          const deliveryCharge = facebook ? input.deliveryCharge : 0;
+          const total = subtotal - input.discount + deliveryCharge;
           const plan = readPlan(form, total, input.soldOn);
           if (input.firstPayment > total) throw new OpsError('overpay');
 
           const customer = await tx.officeCustomer.upsert({
             where: { phone: phone! },
-            create: { name: input.customerName, phone: phone!, address: input.address, office: input.office, note: input.customerNote },
-            update: { name: input.customerName, ...(input.address ? { address: input.address } : {}), office: input.office,...(input.customerNote ? { note: input.customerNote } : {}) },
+            create: {
+              name: input.customerName,
+              phone: phone!,
+              address: input.address,
+              office: input.office,
+              facebookName: input.facebookName,
+              facebookUrl: input.facebookUrl,
+              note: input.customerNote,
+            },
+            // Only what was given replaces what is on file.
+            update: {
+              name: input.customerName,
+              ...(input.address ? { address: input.address } : {}),
+              ...(input.office ? { office: input.office } : {}),
+              ...(input.facebookName ? { facebookName: input.facebookName } : {}),
+              ...(input.facebookUrl ? { facebookUrl: input.facebookUrl } : {}),
+              ...(input.customerNote ? { note: input.customerNote } : {}),
+            },
           });
 
           const sale = await tx.officeSale.create({
@@ -150,6 +187,11 @@ export async function createOfficeSaleAction(form: FormData): Promise<void> {
               discountReason: input.discount > 0 ? input.discountReason : null,
               total,
               note: input.note,
+              channel: input.channel,
+              deliveryAddress,
+              courier: facebook ? input.courier : null,
+              trackingNumber: facebook ? input.trackingNumber : null,
+              deliveryCharge,
               soldBy: staff.email,
               lines: {
                 create: lines.map((line, i) => {
@@ -187,6 +229,8 @@ export async function createOfficeSaleAction(form: FormData): Promise<void> {
           }
 
           await audit(tx, staff.email, 'office.sale.create', sale.number, {
+            channel: input.channel,
+            deliveryCharge,
             customer: customer.id,
             subtotal,
             discount: input.discount,
@@ -207,12 +251,42 @@ export async function createOfficeSaleAction(form: FormData): Promise<void> {
   }, 'saleRecorded');
 }
 
+// ── Delivery (Facebook sales) ─────────────────────────────────────────────
+
+const deliverySchema = z.object({
+  number: z.string().regex(/^OFF-[A-Z0-9]{6}$/),
+  deliveryAddress: z.string().trim().min(5).max(500),
+  courier: optionalText(80),
+  trackingNumber: optionalText(80),
+});
+
+/** Where a Facebook sale is posted, and by whom (founder decision 2026-11-30). The charge is fixed with the sale. */
+export async function updateDeliveryAction(form: FormData): Promise<void> {
+  const staff = await requireStaffAction();
+  const lang = langOf(form);
+  const path = `/${lang}/ops/office/${encodeURIComponent(str(form, 'number'))}`;
+  const parsed = deliverySchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) back(path, { error: 'deliveryRequired' });
+  const input = parsed.data;
+
+  await run(path, async () => {
+    await getPrisma().$transaction(async (tx) => {
+      const sale = await tx.officeSale.findUnique({ where: { number: input.number } });
+      if (!sale) throw new OpsError('notFound');
+      if (sale.channel !== 'facebook') throw new OpsError('invalid');
+      const after = { deliveryAddress: input.deliveryAddress, courier: input.courier, trackingNumber: input.trackingNumber };
+      await tx.officeSale.update({ where: { id: sale.id }, data: after });
+      await audit(tx, staff.email, 'office.sale.delivery', sale.number, after, { deliveryAddress: sale.deliveryAddress, courier: sale.courier, trackingNumber: sale.trackingNumber });
+    });
+  }, 'deliveryUpdated');
+}
+
 // ── Payments ──────────────────────────────────────────────────────────────
 
 const paymentSchema = z.object({
   number: z.string().regex(/^OFF-[A-Z0-9]{6}$/),
   amount: z.coerce.number().int().min(1).max(10_000_000),
-  method: z.enum(['cash', 'bank_transfer', 'card', 'other']),
+  method: z.enum(PAYMENT_METHODS),
   paidOn: day,
   reference: optionalText(100),
   note: optionalText(300),
@@ -340,6 +414,8 @@ const customerSchema = z.object({
   phone: z.string().max(20),
   address: optionalText(500),
   office: optionalText(120),
+  facebookName: optionalText(120),
+  facebookUrl,
   note: optionalText(300),
 });
 
@@ -348,7 +424,7 @@ export async function updateOfficeCustomerAction(form: FormData): Promise<void> 
   const lang = langOf(form);
   const path = `/${lang}/ops/office/customers/${encodeURIComponent(str(form, 'id'))}`;
   const parsed = customerSchema.safeParse(Object.fromEntries(form));
-  if (!parsed.success) back(path, { error: 'invalid' });
+  if (!parsed.success) back(path, { error: parsed.error.issues.some((i) => i.message === 'facebookUrl') ? 'facebookUrl' : 'invalid' });
   const input = parsed.data;
   const phone = normaliseSriLankanMobile(input.phone);
   if (!phone) back(path, { error: 'phone' });
@@ -358,15 +434,16 @@ export async function updateOfficeCustomerAction(form: FormData): Promise<void> 
       const before = await tx.officeCustomer.findUnique({ where: { id: input.id } });
       if (!before) throw new OpsError('notFound');
       if (phone !== before.phone && (await tx.officeCustomer.findUnique({ where: { phone: phone! } }))) throw new OpsError('phoneTaken');
-      await tx.officeCustomer.update({ where: { id: input.id }, data: { name: input.name, phone: phone!, address: input.address, office: input.office, note: input.note } });
+      const data = { name: input.name, phone: phone!, address: input.address, office: input.office, facebookName: input.facebookName, facebookUrl: input.facebookUrl, note: input.note };
+      await tx.officeCustomer.update({ where: { id: input.id }, data });
       await tx.auditLog.create({
         data: {
           actor: staff.email,
           action: 'office.customer.update',
           entityType: 'office_customer',
           entityId: input.id,
-          before: { name: before.name, phone: before.phone, address: before.address, office: before.office, note: before.note },
-          after: { name: input.name, phone: phone!, address: input.address, office: input.office, note: input.note },
+          before: { name: before.name, phone: before.phone, address: before.address, office: before.office, facebookName: before.facebookName, facebookUrl: before.facebookUrl, note: before.note },
+          after: data,
         },
       });
     });

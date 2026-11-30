@@ -679,7 +679,8 @@
       "bannerAdded": "බැනරය එක් කළා. එය දැන් මුල් පිටුවේ පෙන්වයි.",
       "bannerUpdated": "බැනරය සුරැකුණා.",
       "bannerMoved": "පිළිවෙළ සුරැකුණා. මුල් පිටුව අලුත් පිළිවෙළ පෙන්වයි.",
-      "bannerDeleted": "බැනරය මැකුවා."
+      "bannerDeleted": "බැනරය මැකුවා.",
+      "deliveryUpdated": "බෙදාහැරීමේ විස්තර සුරැකිණි"
     },
     "pricesNote": "වෙනස්කම් ඊළඟ පිටු පූරණයේදී ක්‍රියාත්මක වේ. අයිතමය කරත්තයේ ඇති පාරිභෝගිකයන්ට වෙනස එය අසලම සලකුණු කර පෙන්වයි.",
     "nav": {
@@ -813,7 +814,10 @@
       "jacketPhotoSize": "ඡායාරූපය 12 MB ට වඩා විශාලයි. කුඩා එකක් තෝරන්න, නැතහොත් මුලින් කුඩා ප්‍රමාණයකට save කරන්න.",
       "jacketColour": "ඡායාරූපයේ වර්ණය ගණනය වුණේ නැහැ. ඡායාරූපය නැවත තෝරා, එය පෙනෙනකම් රැඳී සිට save කරන්න.",
       "jacketPrice": "Jacket මිල රුපියල් වලින් පූර්ණ සංඛ්‍යාවක් ලෙස (0 හෝ වැඩි) ඇතුළත් කරන්න.",
-      "jacketStock": "“ආරම්භක ප්‍රමාණය” සහ අනතුරු ඇඟවීමේ ප්‍රමාණය පූර්ණ සංඛ්‍යා ලෙස (0 හෝ වැඩි) ඇතුළත් කරන්න."
+      "jacketStock": "“ආරම්භක ප්‍රමාණය” සහ අනතුරු ඇඟවීමේ ප්‍රමාණය පූර්ණ සංඛ්‍යා ලෙස (0 හෝ වැඩි) ඇතුළත් කරන්න.",
+      "officeRequired": "කාර්යාල විකුණුමකට පාරිභෝගිකයා වැඩ කරන කාර්යාලය අවශ්‍යයි.",
+      "deliveryRequired": "Facebook විකුණුමකට බෙදාහැරීමේ ලිපිනයක් අවශ්‍යයි: එය හෝ පාරිභෝගිකයාගේ ලිපිනය ඇතුළත් කරන්න.",
+      "facebookUrl": "Facebook link එක https:// වලින් ආරම්භ වන වෙබ් ලිපිනයක් විය යුතුයි."
     },
     "messages": {
       "intro": "එම සේවා සම්බන්ධ කරන තුරු අතින් යැවිය යුතු WhatsApp සහ SMS පණිවිඩ. විවෘත කර, යවා, ඉන්පසු යැවූ ලෙස සලකුණු කරන්න.",
@@ -1238,7 +1242,8 @@
         "cash": "මුදල්",
         "bank_transfer": "බැංකු මාරුව",
         "card": "කාඩ්පත",
-        "other": "වෙනත්"
+        "other": "වෙනත්",
+        "cash_on_delivery": "භාරදීමේදී මුදල් (COD)"
       },
       "reference": "යොමුව (slip / රිසිට් අංකය)",
       "saveSale": "විකුණුම සුරකින්න",
@@ -1290,7 +1295,30 @@
       "planPaidSoFar": "මෙතෙක් ගෙවා ඇත: {paid}. ගෙවීම් වාරික වලට පිළිවෙළින් යොදනවා.",
       "planRest": "හිස් වාරික ඉතිරිය බෙදා ගනී: {amounts}",
       "soldTotal": "විකුණූ මුළු මුදල",
-      "receivedTotal": "ලැබුණු මුදල"
+      "receivedTotal": "ලැබුණු මුදල",
+      "newFacebookSale": "නව Facebook විකුණුමක්",
+      "channelLegend": "විකුණූ ආකාරය",
+      "channel": "කොහේද විකුණුවේ?",
+      "channels": {
+        "office": "කාර්යාලය",
+        "facebook": "Facebook"
+      },
+      "channelsBoth": "කාර්යාලය සහ Facebook",
+      "channelFilterLabel": "පෙන්විය යුතු විකුණුම්",
+      "facebookName": "Facebook නම",
+      "facebookUrl": "Facebook profile link එක",
+      "facebookOpen": "Facebook profile එක විවෘත කරන්න",
+      "deliveryLegend": "බෙදාහැරීම",
+      "deliveryAddress": "බෙදාහැරීමේ ලිපිනය",
+      "deliveryAddressHint": "පාරිභෝගිකයාගේ ලිපිනය භාවිත කිරීමට හිස්ව තබන්න",
+      "courier": "Courier සේවාව",
+      "courierHint": "උදා: Pronto, Domex, Koombiyo",
+      "trackingNumber": "Tracking අංකය",
+      "deliveryCharge": "බෙදාහැරීමේ ගාස්තුව (රු.)",
+      "deliveryNote": "බෙදාහැරීමේ ගාස්තුව විකුණුමේ මුළු මුදලට එකතු වේ. Courier සහ tracking අංකය පසුව, විකුණුම් පිටුවෙන් එකතු කළ හැක.",
+      "notPostedYet": "තවම යවා නැත",
+      "editDelivery": "බෙදාහැරීමේ විස්තර සංස්කරණය කරන්න",
+      "saveDelivery": "බෙදාහැරීමේ විස්තර සුරකින්න"
     },
     "navGroup": {
       "sales": "විකුණුම්",
@@ -1452,7 +1480,9 @@
       "byMonth": "තවම එකතු කළ යුතු, මාසය අනුව",
       "byMonthNote": "තවම නොගෙවූ වාරික, ගෙවිය යුතු මාසය අනුව.",
       "nothingDue": "එකතු කිරීමට කිසිවක් ඉතිරි නැත.",
-      "none": "තවම office sales නැත."
+      "none": "තවම office sales නැත.",
+      "byChannel": "කාර්යාලය සහ Facebook",
+      "channel": "විකුණූ ආකාරය"
     }
   },
   "notifications": {

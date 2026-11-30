@@ -36,7 +36,10 @@ export type OpsErrorCode =
   | 'jacketPhotoSize'
   | 'jacketColour'
   | 'jacketPrice'
-  | 'jacketStock';
+  | 'jacketStock'
+  | 'officeRequired'
+  | 'deliveryRequired'
+  | 'facebookUrl';
 
 export class OpsError extends Error {
   constructor(readonly code: OpsErrorCode) {

@@ -1,6 +1,7 @@
 import 'server-only';
 import { balanceOf, dayOf, todayInSriLanka } from '@/lib/office/plan';
 import { getPrisma } from '@/lib/prisma';
+import type { SaleChannel } from '@/lib/office/channels';
 import { resolvePairedPrice, resolveStandaloneJacketPrice } from '@/lib/pricing/resolve';
 
 /** Office sale reads (docs/4-architecture.md §3.13). Balances are always derived from payments. */
@@ -16,10 +17,16 @@ function addDays(day: string, n: number): string {
   return dayOf(d);
 }
 
-export async function officeSaleList(filter: OfficeFilter) {
+/** The list, optionally only one channel (founder decision 2026-11-30: Office or Facebook). */
+export async function officeSaleList(filter: OfficeFilter, channel?: SaleChannel) {
   const today = todayInSriLanka();
   const weekAhead = addDays(today, 7);
-  const sales = await getPrisma().officeSale.findMany({ relationLoadStrategy: 'join', orderBy: [{ soldOn: 'desc' }, { createdAt: 'desc' }], include: withMoney });
+  const sales = await getPrisma().officeSale.findMany({
+    relationLoadStrategy: 'join',
+    where: channel ? { channel } : undefined,
+    orderBy: [{ soldOn: 'desc' }, { createdAt: 'desc' }],
+    include: withMoney,
+  });
   const rows = sales.map((sale) => ({ sale, balance: balanceOf(sale.total, sale.instalments, sale.payments, today) }));
   const active = rows.filter((r) => r.sale.status === 'active');
 
@@ -90,6 +97,7 @@ export async function officeSummary() {
   };
 
   const bySaree = new Map<string, Group>();
+  const byChannel = new Map<SaleChannel, Group>();
   const byOffice = new Map<string, Group & { customers: Set<string> }>();
   const byMethod = new Map<string, { count: number; amount: number }>();
   const byMonth = new Map<string, number>();
@@ -107,12 +115,20 @@ export async function officeSummary() {
         owed: Math.round(owed(balance) * share),
       });
     });
-    const officeName = sale.customer.office?.trim() || '—';
-    const officeKey = officeName.toLowerCase();
-    const office = byOffice.get(officeKey) ?? { name: officeName, pieces: 0, sales: 0, sold: 0, received: 0, owed: 0, customers: new Set<string>() };
-    office.customers.add(sale.customerId);
-    byOffice.set(officeKey, office);
-    add(byOffice as unknown as Map<string, Group>, officeKey, office.name, {
+    add(byChannel, sale.channel, sale.channel, {
+      pieces: sale.lines.reduce((n, l) => n + l.quantity, 0),
+      sales: 1,
+      sold: sale.total,
+      received: balance.paid,
+      owed: owed(balance),
+    });
+    // Facebook sales are not made at an office: they are counted by channel, not here.
+    const officeName = sale.channel === 'facebook' ? null : sale.customer.office?.trim() || '—';
+    const officeKey = officeName?.toLowerCase() ?? '';
+    const office = officeName === null ? null : (byOffice.get(officeKey) ?? { name: officeName, pieces: 0, sales: 0, sold: 0, received: 0, owed: 0, customers: new Set<string>() });
+    office?.customers.add(sale.customerId);
+    if (office) byOffice.set(officeKey, office);
+    if (office) add(byOffice as unknown as Map<string, Group>, officeKey, office.name, {
       pieces: sale.lines.reduce((n, l) => n + l.quantity, 0),
       sales: 1,
       sold: sale.total,
@@ -153,6 +169,7 @@ export async function officeSummary() {
         0,
       ),
     },
+    byChannel: (['office', 'facebook'] as const).map((channel) => ({ channel, ...(byChannel.get(channel) ?? { name: channel, pieces: 0, sales: 0, sold: 0, received: 0, owed: 0 }) })),
     bySaree: byValue([...bySaree.values()]),
     byOffice: byValue([...byOffice.values()].map(({ customers, ...g }) => ({ ...g, customers: customers.size }))),
     byMethod: [...byMethod.entries()].map(([method, m]) => ({ method, ...m })).sort((a, b) => b.amount - a.amount),
