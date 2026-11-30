@@ -1321,7 +1321,14 @@
       "facebookSummary": "Facebook විකුණුම් එකතුව",
       "facebookCustomers": "Facebook පාරිභෝගිකයින්",
       "noFacebookCustomers": "තවම Facebook පාරිභෝගිකයින් නැත.",
-      "noneFacebook": "මෙහි Facebook විකුණුම් නැත."
+      "noneFacebook": "මෙහි Facebook විකුණුම් නැත.",
+      "slipPrint": "බෙදාහැරීමේ පත්‍රිකාව මුද්‍රණය කරන්න",
+      "slipTitle": "බෙදාහැරීමේ පත්‍රිකාව",
+      "slipBack": "විකුණුම වෙත ආපසු",
+      "slipTo": "භාර දිය යුත්තේ",
+      "slipCollect": "භාරදීමේදී ලබාගත යුතු මුදල: {amount}",
+      "slipPaid": "සම්පූර්ණයෙන් ගෙවා ඇත: ලබාගත යුතු මුදලක් නැත",
+      "slipUnstitched": "මසින් නොකළව එවනු ලැබේ"
     },
     "navGroup": {
       "sales": "විකුණුම්",

@@ -6816,3 +6816,115 @@ body:has(.pdp-sticky.is-shown) .whatsapp-action-floating {
     letter-spacing: var(--type-heading-tracking);
   }
 }
+
+/* Delivery slip for a Facebook sale (founder decision 2026-11-30): printed
+   on its own A6 page, without the admin around it. */
+.ops-slip {
+  page: delivery-slip;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 68ch;
+  padding: var(--space-5);
+  border: 1px solid var(--lun-line);
+  border-radius: var(--radius-m);
+  background: var(--lun-surface);
+  color: var(--lun-ink);
+  font: var(--type-body) var(--font-body);
+}
+.ops-slip p,
+.ops-slip ul,
+.ops-slip h2 {
+  margin: 0;
+}
+.ops-slip-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--lun-line);
+}
+.ops-slip-brand {
+  font: var(--type-heading) var(--font-display);
+  font-weight: var(--type-heading-weight);
+  color: var(--lun-plum);
+}
+.ops-slip-muted {
+  font: var(--type-body-s) var(--font-body);
+  color: var(--lun-ink-muted);
+}
+.ops-slip-number {
+  font: var(--type-display-l) var(--font-body);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--type-display-l-tracking);
+  color: var(--lun-ink);
+}
+.ops-slip-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.ops-slip-label {
+  font: var(--type-label) var(--font-body);
+  font-weight: var(--type-label-weight);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--lun-ink-muted);
+}
+.ops-slip-name {
+  font: var(--type-body-l) var(--font-body);
+  font-weight: var(--weight-semibold);
+}
+.ops-slip-address {
+  white-space: pre-line;
+}
+.ops-slip-items {
+  padding-left: var(--space-4);
+}
+.ops-slip-collect {
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--lun-ink);
+  border-radius: var(--radius-s);
+  font: var(--type-body-l) var(--font-body);
+  font-weight: var(--weight-semibold);
+}
+.ops-slip-unstitched {
+  list-style: none;
+  padding: var(--space-2) 0 0;
+  border-top: 1px solid var(--lun-line);
+  font: var(--type-body-s) var(--font-body);
+}
+.ops-slip-unstitched [lang='si'] {
+  font-family: var(--font-sinhala);
+}
+.ops-slip-unstitched [lang='ta'] {
+  font-family: var(--font-tamil);
+}
+@page delivery-slip {
+  size: A6;
+  margin: 6mm;
+}
+@media print {
+  .ops-shell:has(.ops-slip) .ops-sidebar,
+  .ops-shell:has(.ops-slip) .ops-topbar,
+  .ops-shell:has(.ops-slip) .ops-scrim,
+  .ops-slip-actions {
+    display: none !important;
+  }
+  .ops-shell:has(.ops-slip),
+  .ops-shell:has(.ops-slip) .ops-main,
+  .ops-shell:has(.ops-slip) .ops-content {
+    display: block;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .ops-slip {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}
