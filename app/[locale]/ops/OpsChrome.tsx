@@ -20,6 +20,7 @@ import {
   Star,
   Store,
   Tag,
+  ThumbsUp,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -33,6 +34,7 @@ type NavKey =
   | 'orders'
   | 'payments'
   | 'office'
+  | 'facebook'
   | 'products'
   | 'stock'
   | 'prices'
@@ -59,6 +61,8 @@ const GROUPS: { key: 'sales' | 'catalogue' | 'customers' | 'reports' | null; ite
       { href: '/ops/orders', key: 'orders', icon: Package },
       { href: '/ops/payments', key: 'payments', icon: CreditCard },
       { href: '/ops/office', key: 'office', icon: Store },
+      // Facebook sales: their own section (founder decision 2026-11-30).
+      { href: '/ops/facebook', key: 'facebook', icon: ThumbsUp },
     ],
   },
   {

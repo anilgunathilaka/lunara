@@ -69,12 +69,13 @@ export async function officeSaleList(filter: OfficeFilter, channel?: SaleChannel
  * by the month instalments fall due. Cancelled sales are left out
  * throughout. Every figure is derived from the sales and their payments.
  */
-export async function officeSummary() {
+export async function officeSummary(channel: SaleChannel) {
   const today = todayInSriLanka();
   const weekAhead = addDays(today, 7);
+  // One section at a time (founder decision 2026-11-30: Facebook sales fully apart).
   const sales = await getPrisma().officeSale.findMany({
     relationLoadStrategy: 'join',
-    where: { status: 'active' },
+    where: { status: 'active', channel },
     include: { ...withMoney, lines: true },
   });
   const rows = sales.map((sale) => ({ sale, balance: balanceOf(sale.total, sale.instalments, sale.payments, today) }));
@@ -97,7 +98,6 @@ export async function officeSummary() {
   };
 
   const bySaree = new Map<string, Group>();
-  const byChannel = new Map<SaleChannel, Group>();
   const byOffice = new Map<string, Group & { customers: Set<string> }>();
   const byMethod = new Map<string, { count: number; amount: number }>();
   const byMonth = new Map<string, number>();
@@ -115,14 +115,7 @@ export async function officeSummary() {
         owed: Math.round(owed(balance) * share),
       });
     });
-    add(byChannel, sale.channel, sale.channel, {
-      pieces: sale.lines.reduce((n, l) => n + l.quantity, 0),
-      sales: 1,
-      sold: sale.total,
-      received: balance.paid,
-      owed: owed(balance),
-    });
-    // Facebook sales are not made at an office: they are counted by channel, not here.
+    // Facebook sales are not made at an office: no office split for them.
     const officeName = sale.channel === 'facebook' ? null : sale.customer.office?.trim() || '—';
     const officeKey = officeName?.toLowerCase() ?? '';
     const office = officeName === null ? null : (byOffice.get(officeKey) ?? { name: officeName, pieces: 0, sales: 0, sold: 0, received: 0, owed: 0, customers: new Set<string>() });
@@ -169,7 +162,6 @@ export async function officeSummary() {
         0,
       ),
     },
-    byChannel: (['office', 'facebook'] as const).map((channel) => ({ channel, ...(byChannel.get(channel) ?? { name: channel, pieces: 0, sales: 0, sold: 0, received: 0, owed: 0 }) })),
     bySaree: byValue([...bySaree.values()]),
     byOffice: byValue([...byOffice.values()].map(({ customers, ...g }) => ({ ...g, customers: customers.size }))),
     byMethod: [...byMethod.entries()].map(([method, m]) => ({ method, ...m })).sort((a, b) => b.amount - a.amount),
@@ -184,11 +176,15 @@ export async function officeSaleDetail(number: string) {
   return { sale, balance: balanceOf(sale.total, sale.instalments, sale.payments, today), today };
 }
 
-export async function officeCustomerDetail(id: string) {
+/** A customer and their sales in one section (founder decision 2026-11-30); the details are shared. */
+export async function officeCustomerDetail(id: string, channel: SaleChannel) {
   const customer = await getPrisma().officeCustomer.findUnique({
     relationLoadStrategy: 'join',
     where: { id },
-    include: { sales: { orderBy: [{ soldOn: 'desc' }, { createdAt: 'desc' }], include: { instalments: true, payments: true } } },
+    include: {
+      sales: { where: { channel }, orderBy: [{ soldOn: 'desc' }, { createdAt: 'desc' }], include: { instalments: true, payments: true } },
+      _count: { select: { sales: true } },
+    },
   });
   if (!customer) return null;
   const today = todayInSriLanka();
@@ -197,6 +193,8 @@ export async function officeCustomerDetail(id: string) {
   return {
     customer,
     sales,
+    // Any sale at all, in either section: only a customer with none can be deleted.
+    deletable: customer._count.sales === 0,
     totals: {
       bought: active.reduce((n, s) => n + s.sale.total, 0),
       paid: active.reduce((n, s) => n + s.balance.paid, 0),
@@ -206,16 +204,24 @@ export async function officeCustomerDetail(id: string) {
 }
 
 /**
- * Office customers, optionally only those from one office (matched without
- * regard to case, so "Dialog" and "dialog" are the same office).
+ * One section's customers (founder decision 2026-11-30): those with a sale
+ * there, and those with no sale yet who belong there (a Facebook profile
+ * and no office). Optionally only one office (matched without regard to
+ * case, so "Dialog" and "dialog" are the same office).
  */
-export async function officeCustomerList(office?: string) {
+export async function officeCustomerList(channel: SaleChannel, office?: string) {
   const today = todayInSriLanka();
+  const facebookOnly = { office: null, OR: [{ facebookName: { not: null } }, { facebookUrl: { not: null } }] };
   const customers = await getPrisma().officeCustomer.findMany({
     relationLoadStrategy: 'join',
-    where: office ? { office: { equals: office, mode: 'insensitive' } } : undefined,
+    where: {
+      AND: [
+        office ? { office: { equals: office, mode: 'insensitive' as const } } : {},
+        { OR: [{ sales: { some: { channel } } }, { sales: { none: {} }, ...(channel === 'facebook' ? facebookOnly : { NOT: facebookOnly }) }] },
+      ],
+    },
     orderBy: { name: 'asc' },
-    include: { sales: { where: { status: 'active' }, include: { instalments: true, payments: true } }, _count: { select: { sales: true } } },
+    include: { sales: { where: { status: 'active', channel }, include: { instalments: true, payments: true } }, _count: { select: { sales: true } } },
   });
   return customers.map((c) => {
     const balances = c.sales.map((s) => balanceOf(s.total, s.instalments, s.payments, today));
@@ -224,6 +230,7 @@ export async function officeCustomerList(office?: string) {
       name: c.name,
       phone: c.phone,
       office: c.office,
+      facebookName: c.facebookName,
       sales: c.sales.length,
       // Same rule as the customer page: active sales only, cancelled ones don't count.
       bought: c.sales.reduce((n, s) => n + s.total, 0),
@@ -279,15 +286,15 @@ export async function officeItemOptions() {
   };
 }
 
-/** Units sold in the office per SKU (sales not cancelled), for the inventory page. */
-export async function soldInOfficeBySku(): Promise<Map<string, number>> {
+/** Units sold per SKU in one section (sales not cancelled), for the inventory page. */
+export async function soldInOfficeBySku(channel: SaleChannel): Promise<Map<string, number>> {
   const rows = await getPrisma().$queryRaw<{ sku: string; units: bigint }[]>`
     select sku, sum(quantity)::bigint as units from (
       select l."sareeSku" as sku, l.quantity from office_sale_line l join office_sale s on s.id = l."saleId"
-        where s.status = 'active' and l."sareeSku" is not null
+        where s.status = 'active' and s.channel = ${channel}::"SaleChannel" and l."sareeSku" is not null
       union all
       select l."jacketSku" as sku, l.quantity from office_sale_line l join office_sale s on s.id = l."saleId"
-        where s.status = 'active'
+        where s.status = 'active' and s.channel = ${channel}::"SaleChannel"
     ) x group by sku`;
   return new Map(rows.map((r) => [r.sku, Number(r.units)]));
 }

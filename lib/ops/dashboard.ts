@@ -36,13 +36,14 @@ export async function dashboardSnapshot() {
   const since = new Date(now.getTime() - DAYS * 2 * MS_PER_DAY);
   const reviewSince = new Date(now.getTime() - 7 * MS_PER_DAY);
 
-  const [byStatus, recentRows, payments, messages, stock, office, reviewsWeek, recentOrders] = await Promise.all([
+  const [byStatus, recentRows, payments, messages, stock, office, facebook, reviewsWeek, recentOrders] = await Promise.all([
     prisma.order.groupBy({ by: ['status'], _count: { _all: true } }),
     prisma.order.findMany({ where: { createdAt: { gte: since } }, select: { total: true, status: true, createdAt: true } }),
     paymentQueue(),
     messageQueue(),
     stockRows(),
-    officeSaleList('open'),
+    officeSaleList('open', 'office'),
+    officeSaleList('open', 'facebook'),
     prisma.review.count({ where: { createdAt: { gte: reviewSince } } }),
     prisma.order.findMany({
       orderBy: { createdAt: 'desc' },
@@ -105,6 +106,7 @@ export async function dashboardSnapshot() {
       items: low.slice(0, 5),
     },
     office: office.totals,
+    facebook: facebook.totals,
     reviewsWeek,
     recentOrders,
   };

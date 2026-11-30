@@ -7,7 +7,7 @@ import { normaliseSriLankanMobile, type QuoteLineInput } from '@/lib/commerce/ca
 import { buildQuote } from '@/lib/commerce/quote';
 import { MAX_INSTALMENTS, OFFICE_ITEM_ROWS, balanceOf, dateOnly, fillPlan, todayInSriLanka } from '@/lib/office/plan';
 import { getPrisma } from '@/lib/prisma';
-import { PAYMENT_METHODS, SALE_CHANNELS } from '@/lib/office/channels';
+import { PAYMENT_METHODS, SALE_CHANNELS, SECTION_BASE, channelOf } from '@/lib/office/channels';
 import { moveStock } from '@/lib/stock/movements';
 import { OpsError, back, checkbox, langOf, run } from './flow';
 import { requireStaffAction } from './staff';
@@ -46,6 +46,10 @@ async function audit(tx: Tx, actor: string, action: string, entityId: string, af
 }
 
 const str = (form: FormData, key: string) => String(form.get(key) ?? '').trim();
+
+/** The section a form came from (founder decision 2026-11-30): Office sales or Facebook sales. */
+const sectionPath = (lang: string, form: FormData) => `/${lang}${SECTION_BASE[channelOf(form.get('channel'))]}`;
+const salePath = (lang: string, form: FormData) => `${sectionPath(lang, form)}/${encodeURIComponent(str(form, 'number'))}`;
 
 /** Planned instalments from the form: due dates always; blank amounts share what the typed ones leave (fillPlan). */
 function readPlan(form: FormData, total: number, soldOn: string): { seq: number; dueDate: Date; amount: number }[] {
@@ -102,7 +106,7 @@ const saleSchema = z.object({
 export async function createOfficeSaleAction(form: FormData): Promise<void> {
   const staff = await requireStaffAction();
   const lang = langOf(form);
-  const path = `/${lang}/ops/office/new`;
+  const path = `${sectionPath(lang, form)}/new`;
   const parsed = saleSchema.safeParse({
     ...Object.fromEntries(form),
     discount: str(form, 'discount') || 0,
@@ -240,7 +244,7 @@ export async function createOfficeSaleAction(form: FormData): Promise<void> {
             firstPayment: input.firstPayment,
           });
         });
-        return `/${lang}/ops/office/${number}`;
+        return `${sectionPath(lang, form)}/${number}`;
       } catch (error) {
         // A clashing sale number: try another.
         if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002' && String(error.meta?.target ?? '').includes('number')) continue;
@@ -264,7 +268,7 @@ const deliverySchema = z.object({
 export async function updateDeliveryAction(form: FormData): Promise<void> {
   const staff = await requireStaffAction();
   const lang = langOf(form);
-  const path = `/${lang}/ops/office/${encodeURIComponent(str(form, 'number'))}`;
+  const path = salePath(lang, form);
   const parsed = deliverySchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) back(path, { error: 'deliveryRequired' });
   const input = parsed.data;
@@ -291,8 +295,6 @@ const paymentSchema = z.object({
   reference: optionalText(100),
   note: optionalText(300),
 });
-
-const salePath = (lang: string, form: FormData) => `/${lang}/ops/office/${encodeURIComponent(str(form, 'number'))}`;
 
 export async function recordPaymentAction(form: FormData): Promise<void> {
   const staff = await requireStaffAction();
@@ -422,7 +424,7 @@ const customerSchema = z.object({
 export async function updateOfficeCustomerAction(form: FormData): Promise<void> {
   const staff = await requireStaffAction();
   const lang = langOf(form);
-  const path = `/${lang}/ops/office/customers/${encodeURIComponent(str(form, 'id'))}`;
+  const path = `${sectionPath(lang, form)}/customers/${encodeURIComponent(str(form, 'id'))}`;
   const parsed = customerSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) back(path, { error: parsed.error.issues.some((i) => i.message === 'facebookUrl') ? 'facebookUrl' : 'invalid' });
   const input = parsed.data;
@@ -463,7 +465,7 @@ const deleteCustomerSchema = z.object({ id: z.string().min(1).max(100) });
 export async function deleteOfficeCustomerAction(form: FormData): Promise<void> {
   const staff = await requireStaffAction();
   const lang = langOf(form);
-  const list = `/${lang}/ops/office/customers`;
+  const list = `${sectionPath(lang, form)}/customers`;
   const parsed = deleteCustomerSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) back(list, { error: 'invalid' });
   const { id } = parsed.data;
