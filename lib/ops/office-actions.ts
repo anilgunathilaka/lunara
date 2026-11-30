@@ -7,7 +7,7 @@ import { normaliseSriLankanMobile, type QuoteLineInput } from '@/lib/commerce/ca
 import { buildQuote } from '@/lib/commerce/quote';
 import { MAX_INSTALMENTS, OFFICE_ITEM_ROWS, balanceOf, dateOnly, fillPlan, todayInSriLanka } from '@/lib/office/plan';
 import { getPrisma } from '@/lib/prisma';
-import { PAYMENT_METHODS, SALE_CHANNELS, SECTION_BASE, channelOf } from '@/lib/office/channels';
+import { PAYMENT_METHODS, SALE_CHANNELS, SECTION_BASE, channelOf, type SaleChannel } from '@/lib/office/channels';
 import { moveStock } from '@/lib/stock/movements';
 import { OpsError, back, checkbox, langOf, run } from './flow';
 import { requireStaffAction } from './staff';
@@ -35,7 +35,15 @@ const optionalText = (max: number) =>
 /** A Facebook profile or page link (founder decision 2026-11-30); empty is fine. */
 const facebookUrl = optionalText(300).refine((v) => v === null || /^https?:\/\/\S+$/i.test(v), { message: 'facebookUrl' });
 
-function saleNumber(): string {
+/** Office sales: OFF- and six random characters. Facebook sales count up: FB-0001, FB-0002 … (founder decision 2026-11-30). */
+const SALE_NUMBER = /^(OFF-[A-Z0-9]{6}|FB-\d{4,})$/;
+
+async function saleNumber(channel: SaleChannel): Promise<string> {
+  if (channel === 'facebook') {
+    const [row] = await getPrisma().$queryRaw<{ last: number | null }[]>`
+      select max(substring(number from 4)::int) as last from office_sale where number ~ '^FB-[0-9]+$'`;
+    return `FB-${String((row?.last ?? 0) + 1).padStart(4, '0')}`;
+  }
   let suffix = '';
   for (let i = 0; i < 6; i += 1) suffix += ALPHABET[randomInt(ALPHABET.length)];
   return `OFF-${suffix}`;
@@ -144,8 +152,9 @@ export async function createOfficeSaleAction(form: FormData): Promise<void> {
 
   await run(path, async () => {
     const prisma = getPrisma();
-    for (let attempt = 0; attempt < 3; attempt += 1) {
-      const number = saleNumber();
+    // A number taken meanwhile (two saves at once): take the next one.
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const number = await saleNumber(input.channel);
       try {
         await prisma.$transaction(async (tx) => {
           // The shop's own prices and availability: one source of truth.
@@ -258,7 +267,7 @@ export async function createOfficeSaleAction(form: FormData): Promise<void> {
 // ── Delivery (Facebook sales) ─────────────────────────────────────────────
 
 const deliverySchema = z.object({
-  number: z.string().regex(/^OFF-[A-Z0-9]{6}$/),
+  number: z.string().regex(SALE_NUMBER),
   deliveryAddress: z.string().trim().min(5).max(500),
   courier: optionalText(80),
   trackingNumber: optionalText(80),
@@ -288,7 +297,7 @@ export async function updateDeliveryAction(form: FormData): Promise<void> {
 // ── Payments ──────────────────────────────────────────────────────────────
 
 const paymentSchema = z.object({
-  number: z.string().regex(/^OFF-[A-Z0-9]{6}$/),
+  number: z.string().regex(SALE_NUMBER),
   amount: z.coerce.number().int().min(1).max(10_000_000),
   method: z.enum(PAYMENT_METHODS),
   paidOn: day,
@@ -322,7 +331,7 @@ export async function recordPaymentAction(form: FormData): Promise<void> {
 }
 
 const voidSchema = z.object({
-  number: z.string().regex(/^OFF-[A-Z0-9]{6}$/),
+  number: z.string().regex(SALE_NUMBER),
   paymentId: z.string().min(1).max(100),
   reason: z.string().trim().min(2).max(300),
 });
@@ -356,7 +365,7 @@ export async function updatePlanAction(form: FormData): Promise<void> {
   const lang = langOf(form);
   const path = salePath(lang, form);
   const number = str(form, 'number');
-  if (!/^OFF-[A-Z0-9]{6}$/.test(number)) back(path, { error: 'invalid' });
+  if (!SALE_NUMBER.test(number)) back(path, { error: 'invalid' });
 
   await run(path, async () => {
     await getPrisma().$transaction(async (tx) => {
@@ -375,7 +384,7 @@ export async function updatePlanAction(form: FormData): Promise<void> {
 // ── Cancel ────────────────────────────────────────────────────────────────
 
 const cancelSchema = z.object({
-  number: z.string().regex(/^OFF-[A-Z0-9]{6}$/),
+  number: z.string().regex(SALE_NUMBER),
   reason: z.string().trim().min(2).max(300),
   confirm: checkbox,
 });
