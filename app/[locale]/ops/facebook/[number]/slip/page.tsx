@@ -6,23 +6,30 @@ import { requireStaffPage } from '@/lib/ops/staff';
 import { SECTION_BASE } from '@/lib/office/channels';
 import { formatDate } from '@/lib/format/date';
 import { formatPriceLKR } from '@/lib/pricing/format';
+import { getReturnAddress } from '@/lib/site/settings';
+import { returnAddressAction } from '@/lib/ops/home-actions';
+import { Button } from '@/components/primitives/Button';
+import { OpsFlash, type OpsSearchParams } from '../../../shared';
 import { PrintButton } from './PrintButton';
 
-const SLIP_LOCALES = ['en', 'si', 'ta'] as const;
+// English only on paper (founder decision 2026-12-01).
+const SLIP_LOCALES = ['en'] as const;
 
 /**
  * A printable delivery slip for a Facebook sale (founder decision
  * 2026-11-30): the FB number large, who it goes to, what is in it and what
- * to collect on delivery. "Ships unstitched" is printed in all three
- * languages, from the approved checkout wording, so it is in the parcel
+ * to collect on delivery. "Ships unstitched" is printed in English,
+ * from the approved checkout wording, so it is in the parcel
  * (CLAUDE.md non-negotiable).
  */
-export default async function OpsFacebookSlipPage({ params }: { params: Promise<{ locale: string; number: string }> }) {
+export default async function OpsFacebookSlipPage({ params, searchParams }: { params: Promise<{ locale: string; number: string }>; searchParams: OpsSearchParams }) {
   const { locale, number } = await params;
   setRequestLocale(locale);
   await requireStaffPage(locale, `/${locale}/ops/facebook/${number}/slip`);
-  const [found, t, ...unstitched] = await Promise.all([
+  const [found, from, query, t, ...unstitched] = await Promise.all([
     officeSaleDetail(number),
+    getReturnAddress(),
+    searchParams,
     getTranslations('ops.office'),
     ...SLIP_LOCALES.map((l) => getTranslations({ locale: l, namespace: 'commerce.unstitched' })),
   ]);
@@ -41,10 +48,14 @@ export default async function OpsFacebookSlipPage({ params }: { params: Promise<
         </Link>
         <PrintButton label={t('slipPrint')} />
       </div>
+      <div className="ops-slip-actions">
+        <OpsFlash searchParams={query} />
+      </div>
 
       <article className="ops-slip" aria-label={t('slipTitle')}>
         <header className="ops-slip-head">
-          <p className="ops-slip-brand">Lunara Sarees</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- a plain image prints reliably */}
+          <img src="/brand/lunara-logo.webp" alt="Lunara Sarees" width={560} height={156} className="ops-print-logo" />
           <p className="ops-slip-muted">lunarasarees.com</p>
         </header>
 
@@ -88,7 +99,41 @@ export default async function OpsFacebookSlipPage({ params }: { params: Promise<
             </li>
           ))}
         </ul>
+
+        {(from.address || from.phone) && (
+          <section className="ops-slip-block ops-slip-return" aria-labelledby="slip-from">
+            <h2 id="slip-from" className="ops-slip-label">
+              {t('slipReturn')}
+            </h2>
+            <p>Lunara Sarees</p>
+            {from.address && <p className="ops-slip-address">{from.address}</p>}
+            {from.phone && <p>{from.phone}</p>}
+          </section>
+        )}
       </article>
+
+      {/* The return address, shared by every slip; never printed itself. */}
+      <details className="ops-slip-actions" open={!from.address}>
+        <summary className="text-link">{t('slipReturnEdit')}</summary>
+        <form action={returnAddressAction} className="ops-form">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="number" value={sale.number} />
+          <p className="field-message">{t('slipReturnNote')}</p>
+          <label className="field-label" htmlFor="return-address">
+            {t('slipReturnAddress')}
+          </label>
+          <textarea id="return-address" name="address" className="input" rows={3} maxLength={300} defaultValue={from.address} />
+          <label className="field-label" htmlFor="return-phone">
+            {t('slipReturnPhone')}
+          </label>
+          <input id="return-phone" name="phone" type="tel" inputMode="tel" className="input" maxLength={30} defaultValue={from.phone} />
+          <div>
+            <Button type="submit" variant="secondary">
+              {t('slipReturnSave')}
+            </Button>
+          </div>
+        </form>
+      </details>
     </div>
   );
 }

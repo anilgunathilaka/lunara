@@ -26,7 +26,7 @@ export default async function OpsOrderPage({
   const order = await getOrderDetail(number);
   if (!order) notFound();
 
-  const [t, tCol, tStep, tStatus, tPayment, tSummary, tDistricts, tDrape, tMessages, tNotify] = await Promise.all([
+  const [t, tCol, tStep, tStatus, tPayment, tSummary, tDistricts, tDrape, tMessages, tNotify, tInvoice] = await Promise.all([
     getTranslations('ops.order'),
     getTranslations('ops.columns'),
     getTranslations('ops.transition'),
@@ -37,6 +37,7 @@ export default async function OpsOrderPage({
     getTranslations('configurator.drape'),
     getTranslations('ops.messages'),
     getTranslations('ops.notificationStatus'),
+    getTranslations('ops.invoice'),
   ]);
   const query = await searchParams;
   const nextSteps = ALLOWED_TRANSITIONS[order.status];
@@ -79,6 +80,10 @@ export default async function OpsOrderPage({
       <h2 className="checkout-step-title">
         {order.number} · {tStatus(order.status)}
       </h2>
+      {/* A printable invoice, numbered with the order number (founder decision 2026-11-30). */}
+      <Link href={`/ops/orders/${order.number}/invoice`} className="btn focus-ring btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }}>
+        {tInvoice('open')}
+      </Link>
       <OpsFlash searchParams={query} />
 
       <dl className="spec-list">

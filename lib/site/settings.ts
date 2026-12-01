@@ -14,3 +14,17 @@ export async function getHomeTopSellVisible(): Promise<boolean> {
   const row = await getPrisma().siteSetting.findUnique({ where: { key: SETTING_KEYS.homeTopSellVisible } });
   return row ? row.value !== false : true;
 }
+
+/** Where returns go, printed on delivery slips (founder decision 2026-11-30). Edited on the slip page. */
+export const RETURN_ADDRESS_KEY = 'slip.returnAddress';
+
+export interface ReturnAddress {
+  address: string;
+  phone: string;
+}
+
+export async function getReturnAddress(): Promise<ReturnAddress> {
+  const row = await getPrisma().siteSetting.findUnique({ where: { key: RETURN_ADDRESS_KEY } });
+  const value = (row?.value ?? {}) as Partial<ReturnAddress>;
+  return { address: typeof value.address === 'string' ? value.address : '', phone: typeof value.phone === 'string' ? value.phone : '' };
+}

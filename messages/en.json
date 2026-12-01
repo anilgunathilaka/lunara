@@ -680,7 +680,8 @@
       "bannerUpdated": "Banner saved.",
       "bannerMoved": "Order saved. The home page shows the new order.",
       "bannerDeleted": "Banner deleted.",
-      "deliveryUpdated": "Delivery details saved"
+      "deliveryUpdated": "Delivery details saved",
+      "returnAddressUpdated": "Return address saved"
     },
     "pricesNote": "Changes apply on the next page load. Customers with the item in their cart see the change marked beside it.",
     "nav": {
@@ -698,7 +699,8 @@
       "office": "Office sales",
       "overview": "Overview",
       "subscribers": "Subscribers",
-      "facebook": "Facebook sales"
+      "facebook": "Facebook sales",
+      "finance": "Sales & profit"
     },
     "columns": {
       "number": "Order",
@@ -1328,7 +1330,13 @@
       "slipTo": "Deliver to",
       "slipCollect": "Collect on delivery: {amount}",
       "slipPaid": "Paid in full: nothing to collect",
-      "slipUnstitched": "Ships unstitched"
+      "slipUnstitched": "Ships unstitched",
+      "slipReturn": "If undelivered, return to",
+      "slipReturnEdit": "Return address on slips",
+      "slipReturnNote": "Printed at the foot of every delivery slip. Leave both empty to print none.",
+      "slipReturnAddress": "Return address",
+      "slipReturnPhone": "Phone",
+      "slipReturnSave": "Save return address"
     },
     "navGroup": {
       "sales": "Sales",
@@ -1497,6 +1505,55 @@
       "none": "No office sales yet.",
       "facebookIntro": "Everything sold on Facebook: what it came to, what has been received and what is still owed. Cancelled sales are not counted.",
       "facebookNone": "No Facebook sales yet."
+    },
+    "invoice": {
+      "open": "Print invoice",
+      "title": "Invoice",
+      "back": "Back",
+      "print": "Print",
+      "date": "Date: {date}",
+      "billTo": "Bill to",
+      "item": "Item",
+      "quantity": "Qty",
+      "unitPrice": "Price each",
+      "amount": "Amount",
+      "total": "Total",
+      "paid": "Paid",
+      "due": "Balance due",
+      "dueOnDelivery": "To pay on delivery",
+      "payment": "Payment: {method}",
+      "notPaidYet": "not paid yet",
+      "schedule": "Still to pay",
+      "cancelled": "Cancelled",
+      "unstitched": "Ships unstitched",
+      "thanks": "Thank you for shopping with Lunara Sarees."
+    },
+    "finance": {
+      "periodLabel": "Period",
+      "since": "Since {date}",
+      "sales": "Total sales",
+      "salesCount": "{count, plural, one {# sale} other {# sales}}",
+      "paid": "Total paid",
+      "due": "Total due",
+      "cost": "Total cost",
+      "profit": "Total profit",
+      "margin": "{percent}% of goods sold",
+      "noMargin": "No costs entered yet",
+      "missingCost": "{count, plural, one {# sale has} other {# sales have}} an item with no cost entered, so cost and profit leave {count, plural, one {it} other {them}} out.",
+      "enterCosts": "Enter costs",
+      "byChannel": "By where it was sold",
+      "channel": "Sold",
+      "count": "Sales",
+      "channels": {
+        "online": "Online orders",
+        "office": "Office sales",
+        "facebook": "Facebook sales",
+        "all": "All"
+      },
+      "howHeading": "How these are counted",
+      "howSales": "Sales: online orders not cancelled or refunded, and office and Facebook sales not cancelled. Delivery charges are included.",
+      "howPaid": "Paid: payments recorded on office and Facebook sales. An online order counts as paid once the bank transfer is confirmed, or once a cash-on-delivery parcel is delivered.",
+      "howProfit": "Cost and profit: the goods sold (after discounts, without delivery) less the cost entered for each saree and jacket today. Courier costs are not recorded, so delivery is left out of profit."
     }
   },
   "notifications": {
