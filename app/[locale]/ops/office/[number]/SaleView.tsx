@@ -20,7 +20,7 @@ export async function SaleView({ params, searchParams, channel }: { params: Prom
   setRequestLocale(locale);
   const base = SECTION_BASE[channel];
   await requireStaffPage(locale, `/${locale}${base}/${number}`);
-  const [found, query, t] = await Promise.all([officeSaleDetail(number), searchParams, getTranslations('ops.office')]);
+  const [found, query, t, tInvoice] = await Promise.all([officeSaleDetail(number), searchParams, getTranslations('ops.office'), getTranslations('ops.invoice')]);
   if (!found) notFound();
   const { sale, balance, today } = found;
   // A sale opens in its own section only.
@@ -127,9 +127,12 @@ export async function SaleView({ params, searchParams, channel }: { params: Prom
             </div>
           </dl>
           {/* A slip to print and put on the parcel (founder decision 2026-11-30). */}
-          <div>
+          <div className="ops-inline-form">
             <Link href={`/ops/facebook/${sale.number}/slip`} className="btn focus-ring btn-secondary btn-sm">
               {t('slipPrint')}
+            </Link>
+            <Link href={`/ops/facebook/${sale.number}/invoice`} className="btn focus-ring btn-secondary btn-sm">
+              {tInvoice('open')}
             </Link>
           </div>
           {active && (

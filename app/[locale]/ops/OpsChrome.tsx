@@ -20,6 +20,7 @@ import {
   Star,
   Store,
   Tag,
+  Wallet,
   ThumbsUp,
   X,
   type LucideIcon,
@@ -44,7 +45,8 @@ type NavKey =
   | 'messages'
   | 'reviews'
   | 'subscribers'
-  | 'insights';
+  | 'insights'
+  | 'finance';
 
 interface NavEntry {
   href: string;
@@ -84,7 +86,14 @@ const GROUPS: { key: 'sales' | 'catalogue' | 'customers' | 'reports' | null; ite
       { href: '/ops/subscribers', key: 'subscribers', icon: Mail },
     ],
   },
-  { key: 'reports', items: [{ href: '/ops/insights', key: 'insights', icon: BarChart3 }] },
+  {
+    key: 'reports',
+    items: [
+      // Sales & profit (founder decision 2026-12-01).
+      { href: '/ops/finance', key: 'finance', icon: Wallet },
+      { href: '/ops/insights', key: 'insights', icon: BarChart3 },
+    ],
+  },
 ];
 
 const ALL = GROUPS.flatMap((g) => g.items);

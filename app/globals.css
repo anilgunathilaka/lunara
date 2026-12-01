@@ -6820,7 +6820,6 @@ body:has(.pdp-sticky.is-shown) .whatsapp-action-floating {
 /* Delivery slip for a Facebook sale (founder decision 2026-11-30): printed
    on its own A6 page, without the admin around it. */
 .ops-slip {
-  page: delivery-slip;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -6902,9 +6901,14 @@ body:has(.pdp-sticky.is-shown) .whatsapp-action-floating {
 .ops-slip-unstitched [lang='ta'] {
   font-family: var(--font-tamil);
 }
+.ops-slip-return {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--lun-line);
+  font: var(--type-body-s) var(--font-body);
+}
 @page delivery-slip {
   size: A6;
-  margin: 6mm;
+  margin: 0;
 }
 @media print {
   .ops-shell:has(.ops-slip) .ops-sidebar,
@@ -6926,5 +6930,147 @@ body:has(.pdp-sticky.is-shown) .whatsapp-action-floating {
     padding: 0;
     border: 0;
     border-radius: 0;
+  }
+}
+
+/* Printable invoice for online orders and Facebook sales (founder decision
+   2026-11-30): its own A4 page, without the admin around it. */
+.ops-invoice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 80ch;
+  padding: var(--space-6);
+  border: 1px solid var(--lun-line);
+  border-radius: var(--radius-m);
+  background: var(--lun-surface);
+  color: var(--lun-ink);
+  font: var(--type-body) var(--font-body);
+}
+.ops-invoice p,
+.ops-invoice ul,
+.ops-invoice h2 {
+  margin: 0;
+}
+.ops-invoice-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--lun-line);
+}
+.ops-invoice-meta {
+  text-align: right;
+}
+.ops-invoice-title {
+  font: var(--type-label) var(--font-body);
+  font-weight: var(--type-label-weight);
+  letter-spacing: var(--type-label-tracking);
+  text-transform: uppercase;
+  color: var(--lun-ink-muted);
+}
+.ops-invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ops-invoice-table th,
+.ops-invoice-table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--lun-line);
+  text-align: left;
+  vertical-align: top;
+}
+.ops-invoice-table thead th {
+  font: var(--type-label) var(--font-body);
+  font-weight: var(--type-label-weight);
+  color: var(--lun-ink-muted);
+}
+.ops-invoice-table td:not(:first-child),
+.ops-invoice-table th:not(:first-child),
+.ops-invoice-table tfoot th {
+  text-align: right;
+  white-space: nowrap;
+}
+.ops-invoice-table tfoot th {
+  font-weight: var(--weight-medium);
+}
+.ops-invoice-total th,
+.ops-invoice-total td {
+  font-weight: var(--weight-semibold);
+  border-bottom: 2px solid var(--lun-ink);
+}
+@page invoice {
+  size: A4;
+  margin: 0;
+}
+@media print {
+  .ops-shell:has(.ops-invoice) .ops-sidebar,
+  .ops-shell:has(.ops-invoice) .ops-topbar,
+  .ops-shell:has(.ops-invoice) .ops-scrim,
+  .ops-print-hide {
+    display: none !important;
+  }
+  .ops-shell:has(.ops-invoice),
+  .ops-shell:has(.ops-invoice) .ops-main,
+  .ops-shell:has(.ops-invoice) .ops-content {
+    display: block;
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+  .ops-invoice {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* Printing a slip or an invoice (founder decision 2026-11-30): the whole
+   document takes the sheet's page size, and the admin card around the
+   sheet prints as nothing, so the sheet starts on page 1 at full width. */
+@media print {
+  html:has(.ops-slip) {
+    page: delivery-slip;
+  }
+  html:has(.ops-invoice) {
+    page: invoice;
+  }
+  .ops-shell:has(.ops-slip, .ops-invoice) {
+    min-height: 0;
+  }
+  .ops-shell:has(.ops-slip, .ops-invoice) .ops-content > * {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .ops-slip {
+    padding: 6mm;
+  }
+  .ops-invoice {
+    padding: 15mm;
+  }
+}
+
+/* The logo on the printed invoice and delivery slip (founder decision 2026-12-01). */
+.ops-print-logo {
+  display: block;
+  height: var(--space-7);
+  width: auto;
+  margin-bottom: var(--space-2);
+}
+.ops-print-logo-l {
+  height: var(--space-8);
+}
+.ops-slip-head:has(.ops-print-logo) {
+  align-items: center;
+}
+@media print {
+  .ops-print-logo {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
