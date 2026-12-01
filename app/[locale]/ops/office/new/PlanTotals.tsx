@@ -44,9 +44,10 @@ const num = (value: string | undefined) => {
 /**
  * A running guide under the instalment plan (founder decision 2026-11-29):
  * the sale total from the shop prices shown, what the instalments add up to,
- * and how far off they are. It also fills "Amount paid now" with instalment
- * 1 whenever that changes. The server still prices the sale and checks the
- * plan; this only saves a round trip.
+ * and how far off they are. For an office sale it also fills "Amount paid
+ * now" with instalment 1 whenever that changes; a Facebook sale starts at
+ * 0. The server still prices the sale and checks the plan; this only saves
+ * a round trip.
  */
 export function PlanTotals({ prices = NO_PRICES, fixed, labels }: PlanTotalsProps) {
   const fixedTotal = fixed?.total;
@@ -81,7 +82,10 @@ export function PlanTotals({ prices = NO_PRICES, fixed, labels }: PlanTotalsProp
       // "Amount paid now" follows instalment 1, but a hand-typed figure stays
       // until instalment 1 (or the total it is split from) changes again.
       const first = (total > 0 ? fillPlan(total, amounts)?.[0] : undefined) ?? amounts[0] ?? null;
-      if (first !== null && first !== lastAuto.current) {
+      // Not for a Facebook sale: its money comes later, on delivery or by
+      // transfer, so nothing is received when it is entered (founder decision 2026-12-01).
+      const facebookSale = field('channel')?.value === 'facebook';
+      if (!facebookSale && first !== null && first !== lastAuto.current) {
         const paid = field('firstPayment');
         if (paid) paid.value = String(first);
       }
