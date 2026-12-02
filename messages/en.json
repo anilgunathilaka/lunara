@@ -1406,7 +1406,11 @@
         "out": "Out",
         "manage": "Manage inventory"
       },
-      "newFacebookSale": "New Facebook sale"
+      "newFacebookSale": "New Facebook sale",
+      "finance": {
+        "heading": "Sales & profit · all time",
+        "details": "See details"
+      }
     },
     "categories": {
       "backToProducts": "Back to products",

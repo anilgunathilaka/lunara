@@ -7074,3 +7074,27 @@ body:has(.pdp-sticky.is-shown) .whatsapp-action-floating {
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* Sales & profit on the dashboard (founder decision 2026-12-02). */
+.ops-finance-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+.ops-finance-strip dt {
+  font: var(--type-body-s) var(--font-body);
+  font-weight: var(--weight-medium);
+  color: var(--lun-ink-muted);
+}
+.ops-finance-strip dd {
+  margin: 0;
+  font: var(--type-body-l) var(--font-body);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--lun-ink);
+}
+.ops-finance-strip dd.ops-finance-note {
+  font: var(--type-body-s) var(--font-body);
+  color: var(--lun-ink-muted);
+}
