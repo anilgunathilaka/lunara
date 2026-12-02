@@ -61,5 +61,9 @@
   // Notifications: send due and retrying messages (docs/4-architecture.md §6.1).
   "triggers": { "crons": ["*/10 * * * *"] },
 
+  // Workers Paid (2026-12-02): server-rendered pages need 100–300 ms CPU on
+  // a fresh render; the 50 ms default cut product pages off with 503s.
+  "limits": { "cpu_ms": 30000 },
+
   "observability": { "enabled": true }
 }
