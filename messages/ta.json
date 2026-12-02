@@ -1406,7 +1406,11 @@
         "out": "தீர்ந்தது",
         "manage": "இருப்பை நிர்வகி"
       },
-      "newFacebookSale": "புதிய Facebook விற்பனை"
+      "newFacebookSale": "புதிய Facebook விற்பனை",
+      "finance": {
+        "heading": "விற்பனை & லாபம் · எல்லா காலமும்",
+        "details": "விவரங்களைப் பார்"
+      }
     },
     "categories": {
       "backToProducts": "தயாரிப்புகளுக்குத் திரும்பு",

@@ -1406,7 +1406,11 @@
         "out": "අවසන්",
         "manage": "තොග කළමනාකරණය"
       },
-      "newFacebookSale": "නව Facebook විකුණුමක්"
+      "newFacebookSale": "නව Facebook විකුණුමක්",
+      "finance": {
+        "heading": "විකුණුම් සහ ලාභය · සියලු කාලය",
+        "details": "විස්තර බලන්න"
+      }
     },
     "categories": {
       "backToProducts": "නිෂ්පාදන වෙත ආපසු",

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { dashboardSnapshot } from '@/lib/ops/dashboard';
+import { financeSnapshot, marginPercent } from '@/lib/ops/finance';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatPriceLKR } from '@/lib/pricing/format';
 import { formatDate } from '@/lib/format/date';
@@ -36,11 +37,15 @@ export default async function OpsDashboardPage({ params }: { params: Promise<{ l
   setRequestLocale(locale);
   await requireStaffPage(locale, `/${locale}/ops`);
 
-  const [data, t, tStatus] = await Promise.all([
+  const [data, finance, t, tStatus, tFinance] = await Promise.all([
     dashboardSnapshot(),
+    financeSnapshot(null),
     getTranslations('ops.dashboard'),
     getTranslations('commerce.orderStatus'),
+    getTranslations('ops.finance'),
   ]);
+  const money = finance.all;
+  const profitMargin = marginPercent(money);
 
   const { sales } = data;
   const change =
@@ -159,6 +164,43 @@ export default async function OpsDashboardPage({ params }: { params: Promise<{ l
           </Link>
         </li>
       </ul>
+
+      {/* Sales & profit, all time (founder decision 2026-12-02): the same figures as the Sales & profit page. */}
+      <section className="ops-card" aria-labelledby="ops-finance-heading">
+        <div className="ops-card-head">
+          <h2 id="ops-finance-heading" className="ops-card-title">
+            {t('finance.heading')}
+          </h2>
+          <Link href="/ops/finance" className="ops-card-link focus-ring">
+            {t('finance.details')}
+            <ArrowRight className="icon icon-inline" aria-hidden="true" />
+          </Link>
+        </div>
+        <dl className="ops-finance-strip">
+          <div>
+            <dt>{tFinance('sales')}</dt>
+            <dd>{formatPriceLKR(money.sales)}</dd>
+          </div>
+          <div>
+            <dt>{tFinance('paid')}</dt>
+            <dd>{formatPriceLKR(money.paid)}</dd>
+          </div>
+          <div>
+            <dt>{tFinance('due')}</dt>
+            <dd>{formatPriceLKR(money.due)}</dd>
+          </div>
+          <div>
+            <dt>{tFinance('cost')}</dt>
+            <dd>{formatPriceLKR(money.cost)}</dd>
+          </div>
+          <div>
+            <dt>{tFinance('profit')}</dt>
+            <dd>{money.profit < 0 ? `− ${formatPriceLKR(-money.profit)}` : formatPriceLKR(money.profit)}</dd>
+            <dd className="ops-finance-note">{profitMargin === null ? tFinance('noMargin') : tFinance('margin', { percent: profitMargin })}</dd>
+          </div>
+        </dl>
+        {money.missingCost > 0 && <p className="field-message ops-warning-text">{tFinance('missingCost', { count: money.missingCost })}</p>}
+      </section>
 
       <div className="ops-grid">
         {/* Sales chart. */}
