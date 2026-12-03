@@ -1,5 +1,6 @@
 'use server';
 
+import { refreshCatalogue } from '@/lib/catalogue/cache';
 import type { Route } from 'next';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -32,6 +33,9 @@ class OpsError extends Error {
 const locale = z.enum(['en', 'si', 'ta']);
 
 function back(path: string, outcome: { error?: ErrorCode; done?: OpsDoneCode }): never {
+  // Any admin change may touch what customers see; clear the catalogue cache
+  // now that the work has committed (docs/4-architecture.md §3.3).
+  refreshCatalogue();
   revalidatePath(path);
   // Paths are built from validated parts (locale enum, order-number regex).
   redirect((outcome.error ? `${path}?error=${outcome.error}` : `${path}?saved=${outcome.done ?? '1'}`) as Route);

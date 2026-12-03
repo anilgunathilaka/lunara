@@ -1,4 +1,5 @@
 import 'server-only';
+import { refreshCatalogue } from '@/lib/catalogue/cache';
 import type { Route } from 'next';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -55,6 +56,9 @@ export function langOf(form: FormData): 'en' | 'si' | 'ta' {
 
 /** Back to a page built from validated parts, with the outcome in the query string. */
 export function back(path: string, outcome: { error?: OpsErrorCode; done?: OpsDoneCode } = {}): never {
+  // Any admin change may touch what customers see; clear the catalogue cache
+  // now that the work has committed (docs/4-architecture.md §3.3).
+  refreshCatalogue();
   revalidatePath(path);
   const join = path.includes('?') ? '&' : '?';
   redirect((outcome.error ? `${path}${join}error=${outcome.error}` : `${path}${join}saved=${outcome.done ?? '1'}`) as Route);

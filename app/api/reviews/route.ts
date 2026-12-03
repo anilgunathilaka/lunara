@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { refreshCatalogue } from '@/lib/catalogue/cache';
 import { Prisma } from '@prisma/client';
 import { photoKey, sniffPhoto } from '@/lib/media/photos';
 import { getPrisma } from '@/lib/prisma';
@@ -112,5 +113,7 @@ export async function POST(request: Request): Promise<Response> {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return back({ error: 'exists' });
     throw error;
   }
+  // Reviews show on product pages (docs/4-architecture.md §3.3).
+  refreshCatalogue();
   return back({ done: line.id });
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { refreshCatalogue } from '@/lib/catalogue/cache';
 import { getStaff } from '@/lib/ops/staff';
 import { getPrisma } from '@/lib/prisma';
 import { getStorage } from '@/lib/storage';
@@ -96,6 +97,8 @@ export async function POST(request: Request): Promise<Response> {
     throw error;
   }
 
+  // A new photo shows on customer pages straight away (docs/4-architecture.md §3.3).
+  refreshCatalogue();
   return Response.json({ ok: true, key, url: storage.publicUrl(key) });
 }
 

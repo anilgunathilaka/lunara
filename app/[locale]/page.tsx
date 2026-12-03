@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { ProductCard } from '@/components/product/ProductCard';
 import { getCuratedListings } from '@/lib/catalogue/queries';
-import { getHomeTopSellVisible } from '@/lib/site/settings';
+import { getHomeTopSellVisibleCached } from '@/lib/site/settings';
 import { categoryNamer } from '@/lib/catalogue/category-label';
 import type { CatalogueProduct } from '@/lib/catalogue/types';
 import { HeroShowcase, type HeroMore, type HeroSlide } from '@/components/home/HeroShowcase';
@@ -87,7 +87,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   // Top sell (founder decision 2026-11-23): the sarees the admin ticked, unless
   // the admin has hidden the section. Degrades, never blocks: if either read
   // fails (say, before its migration has run) the section simply isn't shown.
-  const topSellP: Promise<CatalogueProduct[]> = getHomeTopSellVisible()
+  const topSellP: Promise<CatalogueProduct[]> = getHomeTopSellVisibleCached()
     .then((visible) => (visible ? getCuratedListings({ topSellersOnly: true, limit: 8 }) : []))
     .catch(() => []);
   const categoryName = await categoryNamer();

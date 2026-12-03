@@ -35,7 +35,18 @@
   // Media storage (lib/storage, R2 binding driver). Bucket `lunara-media`,
   // served publicly from its r2.dev URL (R2_PUBLIC_BASE_URL below) until a
   // custom media domain is attached.
-  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "lunara-media" }],
+  "r2_buckets": [
+    { "binding": "MEDIA", "bucket_name": "lunara-media" },
+    // Next's incremental cache: prerendered pages and the catalogue data
+    // cache (docs/4-architecture.md §3.3). Private: never given a public URL.
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "lunara-next-cache" }
+  ],
+
+  // Tag cache for revalidateTag('catalogue') (open-next.config.ts).
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }]
+  },
+  "migrations": [{ "tag": "v1-tag-cache", "new_sqlite_classes": ["DOShardedTagCache"] }],
 
   // lunarasarees.com (zone on this Cloudflare account) serves the Worker;
   // Cloudflare creates the DNS records and certificate on deploy. www is
