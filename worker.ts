@@ -32,13 +32,16 @@ const worker = {
   fetch: (request: Request, env: Env, ctx: unknown) => httpsRedirect(request) ?? handler.fetch(request, env, ctx),
 
   async scheduled(_controller: unknown, env: Env, ctx: { waitUntil: (p: Promise<unknown>) => void }) {
-    if (!env.CRON_SECRET) return; // not configured: nothing to do
+    // Trimmed the same way the route trims it: a secret pasted with a
+    // trailing newline otherwise never matches, and every run gets a 404.
+    const secret = env.CRON_SECRET?.trim();
+    if (!secret) return; // not configured: nothing to do
     const origin = env.BETTER_AUTH_URL ?? 'https://lunarasarees.com';
     ctx.waitUntil(
       env.WORKER_SELF_REFERENCE.fetch(
         new Request(`${origin}/api/internal/notifications`, {
           method: 'POST',
-          headers: { authorization: `Bearer ${env.CRON_SECRET}` },
+          headers: { authorization: `Bearer ${secret}` },
         }),
       ).then(async (response) => {
         if (!response.ok) console.error('[cron] notifications run failed:', response.status);
