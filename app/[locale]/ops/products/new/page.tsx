@@ -191,6 +191,10 @@ export default async function OpsNewProductPage({
             <input type="checkbox" name="topSeller" />
             {t('topSeller')}
           </label>
+          <label className="ops-inline-form">
+            <input type="checkbox" name="canArrange" />
+            {t('canArrange')}
+          </label>
         </fieldset>
 
         <p className="field-message">{t('photosAfter')}</p>

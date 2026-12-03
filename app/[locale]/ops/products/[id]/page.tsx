@@ -137,6 +137,10 @@ export default async function OpsEditProductPage({
             <input type="checkbox" name="topSeller" defaultChecked={row.isTopSeller} />
             {t('topSeller')}
           </label>
+          <label className="ops-inline-form">
+            <input type="checkbox" name="canArrange" defaultChecked={row.canArrange} />
+            {t('canArrange')}
+          </label>
         </fieldset>
 
         <div className="ops-inline-form">

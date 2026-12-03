@@ -83,11 +83,15 @@ export function matches(p: CatalogueProduct, q: ShopQuery, skip?: FilterGroup): 
   return true;
 }
 
+/**
+ * Whatever the sort, in-stock sarees come first and sold-out sarees after
+ * them (founder decision 2026-12-03). Array sort is stable, so each group
+ * keeps the chosen order, and 'featured' keeps the admin's shop order.
+ */
 export function sortProducts(products: CatalogueProduct[], sort: ShopSort): CatalogueProduct[] {
-  if (sort === 'featured') return products;
-  const sorted = [...products];
-  sorted.sort((a, b) => (sort === 'priceAsc' ? a.price - b.price : b.price - a.price));
-  return sorted;
+  const soldOut = (p: CatalogueProduct) => (p.stockState === 'out' ? 1 : 0);
+  const byPrice = (a: CatalogueProduct, b: CatalogueProduct) => (sort === 'priceAsc' ? a.price - b.price : sort === 'priceDesc' ? b.price - a.price : 0);
+  return [...products].sort((a, b) => soldOut(a) - soldOut(b) || byPrice(a, b));
 }
 
 export function activeCount(q: ShopQuery): number {

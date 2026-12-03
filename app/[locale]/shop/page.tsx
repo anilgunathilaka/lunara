@@ -63,6 +63,7 @@ export default async function ShopPage({
           categories={categories}
           initial={parseShopQuery(query)}
           outOfStockLabel={tStock('outOfStock')}
+          canArrangeLabel={tStock('canArrange')}
           lowStockLabel={tStock('lowStock')}
         />
       </div>

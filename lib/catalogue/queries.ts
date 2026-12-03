@@ -77,6 +77,7 @@ function toProduct(row: ListingRow): CatalogueProduct {
     jacketPieceLengthMetres: jacket.material.pieceLengthMetres.toNumber(),
     stockState: availability.state,
     quantity: availability.quantity,
+    canArrange: row.canArrange,
     imageUrl: mediaUrlOr(saree.galleryAssets[0], PLACEHOLDER_IMAGE),
     gallery: saree.galleryAssets.map(mediaUrl),
     referenceFrameUrl: saree.referenceFrameUrl ? mediaUrl(saree.referenceFrameUrl) : null,

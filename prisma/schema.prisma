@@ -461,6 +461,9 @@ model CuratedListing {
   isFeatured        Boolean  @default(false)
   /// Shown in the home page's Top sell section (founder decision 2026-11-23).
   isTopSeller       Boolean  @default(false)
+  /// We can source this saree again (founder decision 2026-12-03): when it is
+  /// sold out, the shop offers to arrange it over WhatsApp.
+  canArrange        Boolean  @default(false)
   /// This saree's own weight in grams, saree and jacket material together
   /// (founder decision 2026-11-24). Null: no weight is shown.
   weightGrams       Int?

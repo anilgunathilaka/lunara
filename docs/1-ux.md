@@ -193,8 +193,8 @@ Price · delivery estimate · returns promise · reviews
 
 | Step | Must be true | Failure handling |
 | --- | --- | --- |
-| 1 | Filters apply without a page reload and are reflected in the URL so results can be shared and restored. Result count always visible. | No results: offer to relax the narrowest filter by name, e.g. 'No voile in emerald — show all voile?' Never a dead end. |
-| 2 | 'Unstitched jacket material included' (PRD v4.1; was: jacket material named) and 'ships unstitched' stated above the fold on mobile. Price is total for saree plus jacket material. | Out of stock: show the item, disable the buy action, offer a back-in-stock alert and surface three genuinely similar alternatives. |
+| 1 | Filters apply without a page reload and are reflected in the URL so results can be shared and restored. Result count always visible. Founder decision 2026-12-03: whatever the sort, in-stock sarees come first and sold-out sarees after them, in the same order among themselves. | No results: offer to relax the narrowest filter by name, e.g. 'No voile in emerald — show all voile?' Never a dead end. |
+| 2 | 'Unstitched jacket material included' (PRD v4.1; was: jacket material named) and 'ships unstitched' stated above the fold on mobile. Price is total for saree plus jacket material. | Out of stock: show the item, disable the buy action, offer a back-in-stock alert and surface three genuinely similar alternatives. Founder decision 2026-12-03: when the admin has ticked "Can arrange when sold out" on that saree, its card adds "Can be arranged" and its page says we may be able to arrange it, with a WhatsApp button whose message carries the product code. Never a promise: we check and reply. |
 | 3 | Adding to cart never navigates away from the product. A slide-over confirms and offers 'View cart' or 'Keep shopping'. | Stock lost between view and add: state it plainly at the moment of failure, do not silently fail. |
 
 3.2 Flow B — Design Your Own Saree

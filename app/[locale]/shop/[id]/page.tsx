@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { whatsappLink } from '@/lib/commerce/business';
 import { Link } from '@/i18n/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ProductGallery, type GalleryAsset } from '@/components/product/ProductGallery';
@@ -279,6 +280,21 @@ export default async function ProductDetailPage({
               />
             </div>
 
+            {product.stockState === 'out' && product.canArrange && (
+              // Founder decision 2026-12-03: a sold-out saree we can source again.
+              <div className="flex flex-col gap-2">
+                <p className="field-message">{tPdp('canArrange')}</p>
+                <a
+                  href={whatsappLink(tPdp('canArrangeMessage', { code: product.productCode ?? product.name }))}
+                  className="solid-pill solid-pill-plum focus-ring"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {tPdp('canArrangeAction')}
+                </a>
+              </div>
+            )}
+
             {FEATURES.designYourOwn && (
               <Link href="/design-your-own" className="btn focus-ring btn-secondary btn-lg pdp-secondary">
                 {tPdp('customiseThis')}
@@ -336,7 +352,7 @@ export default async function ProductDetailPage({
               />
             </div>
 
-            {product.stockState === 'out' && <p className="field-message-error">{tPdp('outOfStockLabel')}</p>}
+            {product.stockState === 'out' && !product.canArrange && <p className="field-message-error">{tPdp('outOfStockLabel')}</p>}
           </div>
         </div>
       </div>
