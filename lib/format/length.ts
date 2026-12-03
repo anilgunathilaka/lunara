@@ -6,9 +6,12 @@
 
 const METRES_PER_YARD = 0.9144;
 
-/** Stored metres to yards for display and form values, to one decimal (5.49 m → 6). */
+/**
+ * Stored metres to yards for display and form values, to the nearest 0.05
+ * yard, so what was entered comes back (5.49 m → 6, 1.14 m → 1.25).
+ */
 export function metresToYards(metres: number): number {
-  return Math.round((metres / METRES_PER_YARD) * 10) / 10;
+  return Math.round((metres / METRES_PER_YARD) * 20) / 20;
 }
 
 /** Entered yards to metres for storage, to the column's two decimals (6 yd → 5.49 m). */
