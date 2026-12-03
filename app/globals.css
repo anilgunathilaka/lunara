@@ -6255,6 +6255,77 @@ body:has(.pdp-sticky.is-shown) .whatsapp-action-floating {
 }
 
 /*
+ * Admin popups (founder decision 2026-12-03): SavingPopup while a form is
+ * being saved, FlashPopup for the outcome (app/[locale]/ops).
+ */
+.ops-popup {
+  width: min(calc(100vw - var(--space-8)), 60ch);
+  /* Centred on screen; the base reset takes the browser's auto margin away. */
+  margin: auto;
+  padding: var(--space-6);
+  border: 0;
+  border-radius: var(--radius-l);
+  background: var(--lun-surface);
+  color: var(--lun-ink);
+  box-shadow: var(--elev-2);
+}
+.ops-popup[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.ops-popup::backdrop {
+  background: color-mix(in srgb, var(--lun-ink) 45%, transparent);
+}
+.ops-popup-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--type-heading) var(--font-body);
+  font-weight: var(--weight-semibold);
+}
+.ops-popup-success .ops-popup-title {
+  color: var(--lun-success);
+}
+.ops-popup-error .ops-popup-title {
+  color: var(--lun-danger);
+}
+.ops-popup-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+.ops-progress {
+  height: var(--space-2);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--lun-line);
+}
+.ops-progress-bar {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lun-plum);
+  animation: ops-progress var(--motion-pulse-duration) ease-in-out infinite;
+}
+@keyframes ops-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* No sweep: a full, still bar; the words say it is saving. */
+  .ops-progress-bar {
+    width: 100%;
+    animation: none;
+  }
+}
+
+/*
  * Home after the hero, after ccopadel.com (founder decision 2026-11-23),
  * light: white ground, --lun-plum-deep headings, --lun-ink text, Lunara's
  * own words. Scroll-linked motion reads --p (0 → 1) from ScrollProgress

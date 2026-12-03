@@ -5,7 +5,7 @@ import { Button } from '@/components/primitives/Button';
 import { productStatusAction, updateProductAction } from '@/lib/ops/product-actions';
 import { productFormOptions, productForEdit } from '@/lib/ops/products';
 import { requireStaffPage } from '@/lib/ops/staff';
-import { OpsFlash, type OpsSearchParams } from '../../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../../shared';
 import { CostForm } from '../CostForm';
 import { ProductPriceFields } from '../ProductPriceFields';
 import { MaterialFields } from '../MaterialFields';
@@ -52,9 +52,10 @@ export default async function OpsEditProductPage({
       <p className="field-message ops-muted">
         {saree.design.name} · {saree.material.name} · {saree.sku}
       </p>
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
 
       <form action={updateProductAction} className="ops-form">
+        <SavingPopup />
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="id" value={row.id} />
         <fieldset>
@@ -170,6 +171,7 @@ export default async function OpsEditProductPage({
         <legend>{t('statusLegend')}</legend>
         <p className="field-message">{live ? t('archiveNote') : t('restoreNote')}</p>
         <form action={productStatusAction}>
+          <SavingPopup />
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="id" value={row.id} />
           <input type="hidden" name="op" value={live ? 'archive' : 'restore'} />
@@ -179,6 +181,7 @@ export default async function OpsEditProductPage({
         </form>
         {sold === 0 ? (
           <form action={productStatusAction}>
+            <SavingPopup />
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="id" value={row.id} />
             <input type="hidden" name="op" value="delete" />

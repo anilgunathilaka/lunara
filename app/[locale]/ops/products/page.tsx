@@ -9,7 +9,7 @@ import { ArrowDown, ArrowUp } from 'lucide-react';
 import { getHomeTopSellVisible } from '@/lib/site/settings';
 import { Button } from '@/components/primitives/Button';
 import { formatPriceLKR } from '@/lib/pricing/format';
-import { OpsFlash, type OpsSearchParams } from '../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../shared';
 
 /** Every saree product and jacket colour, live and archived (docs/4-architecture.md §3.10). */
 export default async function OpsProductsPage({
@@ -35,7 +35,7 @@ export default async function OpsProductsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
       <p className="field-message" style={{ maxWidth: '68ch' }}>
         {t('intro')}
       </p>
@@ -50,6 +50,7 @@ export default async function OpsProductsPage({
           {topSellVisible ? t('topSellShown', { count: topSellCount }) : t('topSellHidden')}
         </p>
         <form action={homeTopSellAction} className="ops-inline-form">
+          <SavingPopup />
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="visible" value={topSellVisible ? 'false' : 'true'} />
           <Button type="submit" variant="secondary" size="sm">
