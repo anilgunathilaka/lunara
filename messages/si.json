@@ -16,7 +16,7 @@
       "weightValue": "{gsm} GSM",
       "weightGrams": "ග්‍රෑම් {grams} (සාරිය සහ ජැකට් රෙද්ද)",
       "length": "දිග",
-      "lengthValue": "මීටර් {metres}",
+      "lengthValue": "යාර {yards}",
       "opacity": "විනිවිදභාවය"
     },
     "opacity": {
@@ -26,7 +26,7 @@
     },
     "jacket": {
       "shipsUnstitched": "මසින් නොකළව එවනු ලැබේ",
-      "pieceLength": "ජැකට් රෙදි මීටර් {metres}",
+      "pieceLength": "ජැකට් රෙදි යාර {yards}",
       "included": "මැසීමට නොමැසූ ජැකට් රෙද්ද ඇතුළත්"
     },
     "stock": {
@@ -814,7 +814,7 @@
       "bannerImage": "සෑම බැනර් රූපයක්ම 6 MB දක්වා JPEG, PNG හෝ WebP විය යුතුයි. අලුත් බැනරයකට desktop රූපයක් අවශ්‍යයි.",
       "bannersFull": "දැනටමත් බැනර් 6ක් තිබේ. අලුත් එකක් එක් කිරීමට පෙර එකක් මකන්න.",
       "jacketMaterial": "Jacket material එකක් තෝරන්න, නැතහොත් “New jacket material” තෝරන්න.",
-      "jacketNewMaterial": "අලුත් jacket material එකක් සඳහා එහි නම (අකුරු 2ක් හෝ වැඩි), සෑදී ඇති දේ, සහ කෑල්ලේ දිග (මීටර් 0.3 සිට 5 දක්වා) පුරවන්න.",
+      "jacketNewMaterial": "අලුත් jacket material එකක් සඳහා එහි නම (අකුරු 2ක් හෝ වැඩි), සෑදී ඇති දේ, සහ කෑල්ලේ දිග (යාර 0.3 සිට 5.5 දක්වා) පුරවන්න.",
       "jacketName": "Jacket එකට අකුරු 40කට නොවැඩි නමක් දෙන්න.",
       "jacketExists": "මෙම jacket material එකේ දැනටමත් ඒ නමින් jacket එකක් තියෙනවා. වෙනත් නමක් දෙන්න.",
       "jacketPhoto": "Jacket material එකේ ඡායාරූපයක් තෝරන්න: JPEG, PNG හෝ WebP. iPhone ඡායාරූප (HEIC) මුලින් JPEG ලෙස save කරන්න.",
@@ -1029,7 +1029,7 @@
       "materialLegend": "රෙද්දේ විස්තර",
       "materialWeight": "බර (ග්‍රෑම්)",
       "materialWeightHint": "උදා: 987",
-      "materialLength": "දිග (මීටර්)",
+      "materialLength": "දිග (යාර)",
       "materialOpacity": "පාරාන්ධතාව",
       "materialFromCategory": "කාණ්ඩයේ අගය",
       "materialCategoryShort": "කාණ්ඩය",
@@ -1064,7 +1064,7 @@
       "newMaterialName": "නව රෙද්දේ නම",
       "composition": "සංයුතිය",
       "compositionHint": "උදා: 100% කපු",
-      "pieceLength": "කෑල්ලේ දිග (මීටර්)",
+      "pieceLength": "කෑල්ලේ දිග (යාර)",
       "jacketPriceNote": "මෙම මිල {material} ට අයත් වන අතර එහි සියලු වර්ණවලට අදාළ වේ.",
       "category": "සාරි වර්ගය",
       "nextCode": "ඊළඟ කේතය {code}",
@@ -1426,7 +1426,7 @@
       "summary": "උපසර්ගය {prefix} · ඊළඟ කේතය {next} · සාරි {count}",
       "gsm": "GSM",
       "opacityLabel": "පාරදෘශ්‍යතාව",
-      "length": "දිග (m)",
+      "length": "දිග (යාර)",
       "save": "සුරකින්න",
       "addHeading": "වර්ගයක් එක් කරන්න",
       "firstCode": "පළමු කේතය: {code}",

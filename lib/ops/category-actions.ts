@@ -5,6 +5,7 @@ import { getPrisma } from '@/lib/prisma';
 import { codePrefixFor } from '@/lib/catalogue/product-code';
 import { OpsError, back, langOf, opsLocale, run, slugify, uniqueValue } from './flow';
 import { requireStaffAction } from './staff';
+import { yardsToMetres } from '@/lib/format/length';
 
 /**
  * Saree categories (PRD v4.0, founder decision 2026-11-14): staff add a
@@ -20,7 +21,8 @@ const fields = {
   name: z.string().trim().min(2).max(60),
   gsm: z.coerce.number().int().min(20).max(1000),
   opacity,
-  lengthMetres: z.coerce.number().min(1).max(20),
+  /** Entered in yards, stored in metres (founder decision 2026-12-03). */
+  lengthMetres: z.coerce.number().min(1).max(20).transform(yardsToMetres),
 };
 
 const createSchema = z.object(fields);

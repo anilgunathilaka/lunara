@@ -9,6 +9,7 @@ import { OpsFlash, type OpsSearchParams } from '../../shared';
 import { CostForm } from '../CostForm';
 import { ProductPriceFields } from '../ProductPriceFields';
 import { MaterialFields } from '../MaterialFields';
+import { metresToYards } from '@/lib/format/length';
 
 /** Edit, archive, restore or delete one saree product (docs/4-architecture.md §3.10). */
 export default async function OpsEditProductPage({
@@ -92,8 +93,8 @@ export default async function OpsEditProductPage({
                     semiSheer: tOpacity('semiSheer'),
                     sheer: tOpacity('sheer'),
                   }}
-          values={{ weightGrams: row.weightGrams, lengthMetres: row.lengthMetres?.toNumber() ?? null, opacity: row.opacity }}
-          category={{ lengthMetres: saree.material.lengthMetres.toNumber(), opacity: saree.material.opacity }}
+          values={{ weightGrams: row.weightGrams, lengthMetres: row.lengthMetres ? metresToYards(row.lengthMetres.toNumber()) : null, opacity: row.opacity }}
+          category={{ lengthMetres: metresToYards(saree.material.lengthMetres.toNumber()), opacity: saree.material.opacity }}
         />
 
         <fieldset>

@@ -7,6 +7,7 @@ import { getPrisma } from '@/lib/prisma';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { OpsFlash, type OpsSearchParams } from '../../shared';
 import { CategoryNameWithCode } from './CodePreview';
+import { metresToYards } from '@/lib/format/length';
 
 const OPACITIES = ['opaque', 'semi_sheer', 'sheer'] as const;
 
@@ -87,7 +88,7 @@ export default async function OpsCategoriesPage({
                         step={0.05}
                         className="input ops-number-input"
                         required
-                        defaultValue={row.lengthMetres.toNumber()}
+                        defaultValue={metresToYards(row.lengthMetres.toNumber())}
                       />
                     </label>
                     <Button type="submit" variant="secondary" size="sm">

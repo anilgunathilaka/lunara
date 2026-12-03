@@ -10,6 +10,7 @@ import { AddToCartFlow } from '@/components/commerce/AddToCartFlow';
 import { getStandaloneJacket } from '@/lib/catalogue/queries';
 import { PLACEHOLDER_IMAGE } from '@/lib/catalogue/types';
 import { FEATURES } from '@/lib/features';
+import { metresToYards } from '@/lib/format/length';
 
 // Rendered per request: price and stock are live (docs/4-architecture.md §3.3).
 export default async function JacketDetailPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
@@ -73,7 +74,7 @@ export default async function JacketDetailPage({ params }: { params: Promise<{ l
                 <dd>{jacket.composition}</dd>
               </div>
               <div className="spec-row">
-                <dt className="spec-row-term">{tJacket('pieceLength', { metres: jacket.pieceLengthMetres })}</dt>
+                <dt className="spec-row-term">{tJacket('pieceLength', { yards: metresToYards(jacket.pieceLengthMetres) })}</dt>
               </div>
             </dl>
             <p className="jacket-block-unstitched">{tJacket('shipsUnstitched')}</p>

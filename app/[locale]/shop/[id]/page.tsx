@@ -25,6 +25,7 @@ import { categoryNamer } from '@/lib/catalogue/category-label';
 import { FEATURES } from '@/lib/features';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { BRAND, SITE_URL, absoluteUrl, pageMetadata } from '@/lib/seo/meta';
+import { metresToYards } from '@/lib/format/length';
 
 // Rendered per request: price and stock are live (docs/4-architecture.md §3.3).
 /** The price as a plain number for search text ("5,300"): the words around it say LKR or රු. */
@@ -248,7 +249,7 @@ export default async function ProductDetailPage({
             {/* The jacket is included, never named or shown to the customer (PRD v4.1). */}
             <JacketBlock
               materialName={tJacket('included')}
-              pieceLengthLabel={tJacket('pieceLength', { metres: product.jacketPieceLengthMetres })}
+              pieceLengthLabel={tJacket('pieceLength', { yards: metresToYards(product.jacketPieceLengthMetres) })}
               shipsUnstitchedLabel={tJacket('shipsUnstitched')}
             />
 
@@ -318,7 +319,7 @@ export default async function ProductDetailPage({
                         weightLabel={tFabric('weight')}
                         weightValue={product.weightGrams ? tFabric('weightGrams', { grams: product.weightGrams }) : undefined}
                         lengthLabel={tFabric('length')}
-                        lengthValue={tFabric('lengthValue', { metres: product.lengthMetres })}
+                        lengthValue={tFabric('lengthValue', { yards: metresToYards(product.lengthMetres) })}
                         opacityLabel={tFabric('opacity')}
                         opacity={product.opacity}
                         opacityValueLabel={opacityLabel}

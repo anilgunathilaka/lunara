@@ -103,7 +103,7 @@ export default async function CatalogueQaPage({ params }: { params: Promise<{ lo
           weightLabel={tFabric('weight')}
           weightValue={tFabric('weightValue', { gsm: 120 })}
           lengthLabel={tFabric('length')}
-          lengthValue={tFabric('lengthValue', { metres: 5.5 })}
+          lengthValue={tFabric('lengthValue', { yards: 6 })}
           opacityLabel={tFabric('opacity')}
           opacity="semi-sheer"
           opacityValueLabel={tOpacity('semiSheer')}
@@ -115,7 +115,7 @@ export default async function CatalogueQaPage({ params }: { params: Promise<{ lo
         <JacketBlock
           materialName={devCatalogueSamples.jacketBlock.materialName}
           swatchHex={devCatalogueSamples.jacketBlock.swatchHex}
-          pieceLengthLabel={tJacket('pieceLength', { metres: 1.2 })}
+          pieceLengthLabel={tJacket('pieceLength', { yards: 1.3 })}
           shipsUnstitchedLabel={tJacket('shipsUnstitched')}
         />
       </section>
