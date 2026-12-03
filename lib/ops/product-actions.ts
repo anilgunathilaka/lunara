@@ -11,6 +11,7 @@ import { MAX_PHOTO_BYTES, photoKey, sniffPhoto } from '@/lib/media/photos';
 import { getStorage } from '@/lib/storage';
 import { requireStaffAction } from './staff';
 import { followPriceDrop } from './office-reprice';
+import { yardsToMetres } from '@/lib/format/length';
 
 /**
  * Product management (docs/4-architecture.md §3.10): add, edit, archive,
@@ -29,7 +30,8 @@ const count = z.coerce.number().int().min(0).max(100_000);
 /** Optional per-saree material details (founder decision 2026-11-24): empty → null → the category's value. */
 /** Grams, saree and jacket material together: a kitchen scale's reading. */
 const optionalGrams = z.union([z.literal('').transform(() => null), z.coerce.number().int().min(50).max(5000)]);
-const optionalLength = z.union([z.literal('').transform(() => null), z.coerce.number().min(1).max(15).multipleOf(0.01)]);
+// Entered in yards, stored in metres (founder decision 2026-12-03).
+const optionalLength = z.union([z.literal('').transform(() => null), z.coerce.number().min(1).max(16).transform(yardsToMetres)]);
 const optionalOpacity = z.union([z.literal('').transform(() => null), z.enum(['opaque', 'semi_sheer', 'sheer'])]);
 const materialDetails = { weightGrams: optionalGrams.default(null), lengthMetres: optionalLength.default(null), opacity: optionalOpacity.default(null) };
 const text = (min: number, max: number) => z.string().trim().min(min).max(max);
@@ -311,7 +313,8 @@ const jacketCreateSchema = z.object({
   materialId: z.string().min(1).max(100),
   newMaterialName: z.string().trim().max(60).optional(),
   composition: z.string().trim().max(120).optional(),
-  pieceLengthMetres: z.coerce.number().min(0.3).max(5).optional(),
+  /** Entered in yards, stored in metres (founder decision 2026-12-03). */
+  pieceLengthMetres: z.coerce.number().min(0.3).max(5.5).transform(yardsToMetres).optional(),
   pairingAddOn: z.coerce.number().int().min(0).max(1_000_000).optional(),
   standalonePrice: money.optional(),
   colourName: text(1, 40),

@@ -67,7 +67,7 @@ export default async function OpsNewJacketPage({
               <label className="field-label" htmlFor="pieceLengthMetres">
                 {t('pieceLength')}
               </label>
-              <input id="pieceLengthMetres" name="pieceLengthMetres" type="number" min={0.3} max={5} step={0.05} className="input ops-number-input" />
+              <input id="pieceLengthMetres" name="pieceLengthMetres" type="number" min={0.3} max={5.5} step={0.05} className="input ops-number-input" />
             </div>
             {/* One jacket price (PRD v4.1): added to the price of every saree with this jacket. */}
             <div className="flex flex-col gap-1">

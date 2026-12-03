@@ -20,6 +20,7 @@ export interface MaterialFieldsProps {
     sheer: string;
   };
   /** This saree's own values, if set. */
+  /** lengthMetres here is in yards, as the form shows it (founder decision 2026-12-03). */
   values?: { weightGrams: number | null; lengthMetres: number | null; opacity: string | null };
   /** The category's values, shown as the placeholder when a box is empty. */
   category?: { lengthMetres: number; opacity: string };
@@ -57,7 +58,7 @@ export function MaterialFields({ labels, values, category }: MaterialFieldsProps
             name="lengthMetres"
             type="number"
             min={1}
-            max={15}
+            max={16}
             step={0.01}
             inputMode="decimal"
             className="input ops-number-input"

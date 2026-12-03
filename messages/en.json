@@ -16,7 +16,7 @@
       "weightValue": "{gsm} GSM",
       "weightGrams": "{grams} g (saree and jacket material)",
       "length": "Length",
-      "lengthValue": "{metres} m",
+      "lengthValue": "{yards} yards",
       "opacity": "Opacity"
     },
     "opacity": {
@@ -26,7 +26,7 @@
     },
     "jacket": {
       "shipsUnstitched": "Ships unstitched",
-      "pieceLength": "{metres} m jacket material",
+      "pieceLength": "{yards} yards jacket material",
       "included": "Unstitched jacket material included"
     },
     "stock": {
@@ -814,7 +814,7 @@
       "bannerImage": "Each banner image must be a JPEG, PNG or WebP of up to 6 MB, and a new banner needs a desktop image.",
       "bannersFull": "There are already 6 banners. Delete one before adding another.",
       "jacketMaterial": "Choose a jacket material, or “New jacket material”.",
-      "jacketNewMaterial": "For a new jacket material, fill in its name (at least 2 letters), what it is made of, and the piece length (0.3 to 5 metres).",
+      "jacketNewMaterial": "For a new jacket material, fill in its name (at least 2 letters), what it is made of, and the piece length (0.3 to 5.5 yards).",
       "jacketName": "Give the jacket a name, up to 40 characters.",
       "jacketExists": "This jacket material already has a jacket with that name. Use a different name.",
       "jacketPhoto": "Choose a photo of the jacket material: a JPEG, PNG or WebP file. iPhone photos (HEIC) need to be saved as JPEG first.",
@@ -1029,7 +1029,7 @@
       "materialLegend": "Material details",
       "materialWeight": "Weight (grams)",
       "materialWeightHint": "e.g. 987",
-      "materialLength": "Length (metres)",
+      "materialLength": "Length (yards)",
       "materialOpacity": "Opacity",
       "materialFromCategory": "Category's value",
       "materialCategoryShort": "category",
@@ -1064,7 +1064,7 @@
       "newMaterialName": "New material name",
       "composition": "Composition",
       "compositionHint": "e.g. 100% cotton",
-      "pieceLength": "Piece length (metres)",
+      "pieceLength": "Piece length (yards)",
       "jacketPriceNote": "These prices belong to {material} and apply to every colour of it.",
       "category": "Saree category",
       "nextCode": "next code {code}",
@@ -1426,7 +1426,7 @@
       "summary": "Prefix {prefix} · next code {next} · {count, plural, one {# saree} other {# sarees}}",
       "gsm": "GSM",
       "opacityLabel": "Opacity",
-      "length": "Length (m)",
+      "length": "Length (yards)",
       "save": "Save",
       "addHeading": "Add a category",
       "firstCode": "First code: {code}",

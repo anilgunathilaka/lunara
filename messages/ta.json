@@ -16,7 +16,7 @@
       "weightValue": "{gsm} GSM",
       "weightGrams": "{grams} கி (புடவையும் ஜாக்கெட் துணியும்)",
       "length": "நீளம்",
-      "lengthValue": "{metres} மீட்டர்",
+      "lengthValue": "{yards} கஜம்",
       "opacity": "ஒளிபுகா தன்மை"
     },
     "opacity": {
@@ -26,7 +26,7 @@
     },
     "jacket": {
       "shipsUnstitched": "தையல் இல்லாமல் அனுப்பப்படும்",
-      "pieceLength": "{metres} மீட்டர் ஜாக்கெட் துணி",
+      "pieceLength": "{yards} கஜம் ஜாக்கெட் துணி",
       "included": "தைக்கப்படாத ஜாக்கெட் துணி சேர்க்கப்பட்டுள்ளது"
     },
     "stock": {
@@ -814,7 +814,7 @@
       "bannerImage": "ஒவ்வொரு பேனர் படமும் 6 MB வரையிலான JPEG, PNG அல்லது WebP ஆக இருக்க வேண்டும்; புதிய பேனருக்கு desktop படம் தேவை.",
       "bannersFull": "ஏற்கனவே 6 பேனர்கள் உள்ளன. புதியதைச் சேர்க்கும் முன் ஒன்றை நீக்கவும்.",
       "jacketMaterial": "ஒரு jacket material ஐத் தேர்ந்தெடுக்கவும், அல்லது “New jacket material” ஐத் தேர்ந்தெடுக்கவும்.",
-      "jacketNewMaterial": "புதிய jacket material க்கு அதன் பெயர் (குறைந்தது 2 எழுத்துகள்), எதனால் ஆனது, துண்டின் நீளம் (0.3 முதல் 5 மீட்டர்) ஆகியவற்றை நிரப்பவும்.",
+      "jacketNewMaterial": "புதிய jacket material க்கு அதன் பெயர் (குறைந்தது 2 எழுத்துகள்), எதனால் ஆனது, துண்டின் நீளம் (0.3 முதல் 5.5 கஜம்) ஆகியவற்றை நிரப்பவும்.",
       "jacketName": "Jacket க்கு 40 எழுத்துகளுக்குள் ஒரு பெயர் கொடுக்கவும்.",
       "jacketExists": "இந்த jacket material இல் அதே பெயரில் ஏற்கனவே ஒரு jacket உள்ளது. வேறு பெயரைப் பயன்படுத்தவும்.",
       "jacketPhoto": "Jacket material இன் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்: JPEG, PNG அல்லது WebP. iPhone புகைப்படங்களை (HEIC) முதலில் JPEG ஆகச் சேமிக்கவும்.",
@@ -1029,7 +1029,7 @@
       "materialLegend": "துணி விவரங்கள்",
       "materialWeight": "எடை (கிராம்)",
       "materialWeightHint": "எ.கா. 987",
-      "materialLength": "நீளம் (மீட்டர்)",
+      "materialLength": "நீளம் (கஜம்)",
       "materialOpacity": "ஒளிபுகாத்தன்மை",
       "materialFromCategory": "வகையின் மதிப்பு",
       "materialCategoryShort": "வகை",
@@ -1064,7 +1064,7 @@
       "newMaterialName": "புதிய துணியின் பெயர்",
       "composition": "கலவை",
       "compositionHint": "எ.கா. 100% பருத்தி",
-      "pieceLength": "துண்டின் நீளம் (மீட்டர்)",
+      "pieceLength": "துண்டின் நீளம் (கஜம்)",
       "jacketPriceNote": "இந்த விலைகள் {material} க்கு உரியவை, அதன் எல்லா நிறங்களுக்கும் பொருந்தும்.",
       "category": "சேலை வகை",
       "nextCode": "அடுத்த குறியீடு {code}",
@@ -1426,7 +1426,7 @@
       "summary": "முன்னொட்டு {prefix} · அடுத்த குறியீடு {next} · {count} சேலைகள்",
       "gsm": "GSM",
       "opacityLabel": "ஒளிபுகுதன்மை",
-      "length": "நீளம் (m)",
+      "length": "நீளம் (கஜம்)",
       "save": "சேமி",
       "addHeading": "வகையைச் சேர்",
       "firstCode": "முதல் குறியீடு: {code}",
