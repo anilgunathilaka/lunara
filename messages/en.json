@@ -1563,6 +1563,11 @@
       "howSales": "Sales: online orders not cancelled or refunded, and office and Facebook sales not cancelled. Delivery charges are included.",
       "howPaid": "Paid: payments recorded on office and Facebook sales. An online order counts as paid once the bank transfer is confirmed, or once a cash-on-delivery parcel is delivered.",
       "howProfit": "Cost and profit: the goods sold (after discounts, without delivery) less the cost entered for each saree and jacket today. Courier costs are not recorded, so delivery is left out of profit."
+    },
+    "popup": {
+      "saving": "Saving… please wait",
+      "savingHint": "This can take a few seconds, longer with photos. Please don’t close or refresh the page.",
+      "ok": "OK"
     }
   },
   "notifications": {

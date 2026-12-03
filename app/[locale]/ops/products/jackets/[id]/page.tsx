@@ -5,7 +5,7 @@ import { Button } from '@/components/primitives/Button';
 import { jacketStatusAction, updateJacketAction } from '@/lib/ops/product-actions';
 import { jacketForEdit } from '@/lib/ops/products';
 import { requireStaffPage } from '@/lib/ops/staff';
-import { OpsFlash, type OpsSearchParams } from '../../../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../../../shared';
 import { CostForm } from '../../CostForm';
 
 /** Edit, archive, restore or delete one jacket colour (docs/4-architecture.md §3.10). */
@@ -34,9 +34,10 @@ export default async function OpsEditJacketPage({
       <p className="field-message ops-muted">
         {row.sku} · {t('usedIn', { count: row._count.listings })}
       </p>
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
 
       <form action={updateJacketAction} className="ops-form">
+        <SavingPopup />
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="id" value={row.id} />
         <fieldset>
@@ -93,6 +94,7 @@ export default async function OpsEditJacketPage({
         <legend>{t('statusLegend')}</legend>
         <p className="field-message">{row.active ? t('archiveJacketNote') : t('restoreNote')}</p>
         <form action={jacketStatusAction}>
+          <SavingPopup />
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="id" value={row.id} />
           <input type="hidden" name="op" value={row.active ? 'archive' : 'restore'} />
@@ -102,6 +104,7 @@ export default async function OpsEditJacketPage({
         </form>
         {sold === 0 && row._count.listings === 0 ? (
           <form action={jacketStatusAction}>
+            <SavingPopup />
             <input type="hidden" name="locale" value={locale} />
             <input type="hidden" name="id" value={row.id} />
             <input type="hidden" name="op" value="delete" />

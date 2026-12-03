@@ -7,7 +7,7 @@ import { productFormOptions } from '@/lib/ops/products';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatPriceLKR } from '@/lib/pricing/format';
 import { MAX_PHOTO_BYTES } from '@/lib/media/photos';
-import { OpsFlash, type OpsSearchParams } from '../../../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../../../shared';
 import { ShowWhen } from '../../../ShowWhen';
 
 /** Add a jacket colour, optionally with a new jacket material (docs/4-architecture.md §3.10). */
@@ -29,9 +29,10 @@ export default async function OpsNewJacketPage({
         ← {t('backToProducts')}
       </Link>
       <h2 className="checkout-step-title">{t('addJacket')}</h2>
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
 
       <form action={createJacketAction} className="ops-form">
+        <SavingPopup />
         <input type="hidden" name="locale" value={locale} />
         <fieldset>
           <legend>{t('jacketMaterial')}</legend>

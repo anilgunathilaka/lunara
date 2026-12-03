@@ -5,7 +5,7 @@ import { formatProductCode } from '@/lib/catalogue/product-code';
 import { createCategoryAction, updateCategoryAction } from '@/lib/ops/category-actions';
 import { getPrisma } from '@/lib/prisma';
 import { requireStaffPage } from '@/lib/ops/staff';
-import { OpsFlash, type OpsSearchParams } from '../../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../../shared';
 import { CategoryNameWithCode } from './CodePreview';
 import { metresToYards } from '@/lib/format/length';
 
@@ -45,7 +45,7 @@ export default async function OpsCategoriesPage({
         ← {t('backToProducts')}
       </Link>
       <h2 className="checkout-step-title">{t('heading')}</h2>
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
       <p className="field-message" style={{ maxWidth: '68ch' }}>
         {t('intro')}
       </p>
@@ -55,6 +55,7 @@ export default async function OpsCategoriesPage({
               <li key={row.id}>
                 <div>
                   <form action={updateCategoryAction} className="ops-inline-form">
+                    <SavingPopup />
                     <input type="hidden" name="locale" value={locale} />
                     <input type="hidden" name="id" value={row.id} />
                     <label className="sr-only" htmlFor={`name-${row.id}`}>
@@ -101,6 +102,7 @@ export default async function OpsCategoriesPage({
       </ul>
 
       <form action={createCategoryAction} className="ops-form">
+        <SavingPopup />
         <input type="hidden" name="locale" value={locale} />
         <fieldset>
           <legend>{t('addHeading')}</legend>

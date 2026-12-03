@@ -5,7 +5,7 @@ import { createProductAction } from '@/lib/ops/product-actions';
 import { productFormOptions } from '@/lib/ops/products';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatProductCode } from '@/lib/catalogue/product-code';
-import { OpsFlash, type OpsSearchParams } from '../../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../../shared';
 import { ShowWhen } from '../../ShowWhen';
 import { ProductPriceFields } from '../ProductPriceFields';
 import { MaterialFields } from '../MaterialFields';
@@ -35,9 +35,10 @@ export default async function OpsNewProductPage({
         ← {t('backToProducts')}
       </Link>
       <h2 className="checkout-step-title">{t('addSaree')}</h2>
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
 
       <form action={createProductAction} className="ops-form">
+        <SavingPopup />
         <input type="hidden" name="locale" value={locale} />
 
         <fieldset>
