@@ -41,6 +41,8 @@ export interface CatalogueProduct {
   jacketPieceLengthMetres: number;
   stockState: StockStateValue;
   quantity?: number;
+  /** We can source it again: when sold out, the shop offers to arrange it (founder decision 2026-12-03). */
+  canArrange: boolean;
   /** Cover photo: the first gallery photo, or the placeholder until one exists. */
   imageUrl: string;
   /** Gallery photos in display order; empty until photographed (§3.7). */

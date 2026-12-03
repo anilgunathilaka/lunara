@@ -88,6 +88,7 @@ const createSchema = z.object({
   threshold: count,
   featured: checkbox,
   topSeller: checkbox,
+  canArrange: checkbox,
   ...materialDetails,
 });
 
@@ -158,6 +159,7 @@ export async function createProductAction(form: FormData): Promise<void> {
           price: input.price,
           isFeatured: input.featured,
           isTopSeller: input.topSeller,
+          canArrange: input.canArrange,
           weightGrams: input.weightGrams,
           lengthMetres: input.lengthMetres,
           opacity: input.opacity,
@@ -175,6 +177,7 @@ export async function createProductAction(form: FormData): Promise<void> {
         jacketColourwayId: jacket.id,
         price: input.price,
         topSeller: input.topSeller,
+        canArrange: input.canArrange,
         weightGrams: input.weightGrams,
         lengthMetres: input.lengthMetres,
         opacity: input.opacity,
@@ -196,6 +199,7 @@ const updateSchema = z.object({
   threshold: count,
   featured: checkbox,
   topSeller: checkbox,
+  canArrange: checkbox,
   ...materialDetails,
 });
 
@@ -234,6 +238,7 @@ export async function updateProductAction(form: FormData): Promise<void> {
           name: input.name,
           isFeatured: input.featured,
           isTopSeller: input.topSeller,
+          canArrange: input.canArrange,
           jacketColourwayId: jacket.id,
           price: input.price,
           weightGrams: input.weightGrams,
@@ -249,8 +254,8 @@ export async function updateProductAction(form: FormData): Promise<void> {
         'product.update',
         'curated_listing',
         listing.id,
-        { name: input.name, colourName: input.colourName, colourHex: input.colourHex, jacketColourwayId: jacket.id, featured: input.featured, topSeller: input.topSeller, threshold: input.threshold, weightGrams: input.weightGrams, lengthMetres: input.lengthMetres, opacity: input.opacity },
-        { name: listing.name, colourName: saree.colourName, colourHex: saree.colourHex, jacketColourwayId: listing.jacketColourwayId, featured: listing.isFeatured, topSeller: listing.isTopSeller, threshold: saree.stock.threshold, weightGrams: listing.weightGrams, lengthMetres: listing.lengthMetres?.toNumber() ?? null, opacity: listing.opacity },
+        { name: input.name, colourName: input.colourName, colourHex: input.colourHex, jacketColourwayId: jacket.id, featured: input.featured, topSeller: input.topSeller, canArrange: input.canArrange, threshold: input.threshold, weightGrams: input.weightGrams, lengthMetres: input.lengthMetres, opacity: input.opacity },
+        { name: listing.name, colourName: saree.colourName, colourHex: saree.colourHex, jacketColourwayId: listing.jacketColourwayId, featured: listing.isFeatured, topSeller: listing.isTopSeller, canArrange: listing.canArrange, threshold: saree.stock.threshold, weightGrams: listing.weightGrams, lengthMetres: listing.lengthMetres?.toNumber() ?? null, opacity: listing.opacity },
       );
     });
   }, 'sareeUpdated');

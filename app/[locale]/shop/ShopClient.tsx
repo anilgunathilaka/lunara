@@ -37,6 +37,8 @@ export interface ShopClientProps {
   /** Filters and sort read from the address on the server. */
   initial: ShopQuery;
   outOfStockLabel: string;
+  /** The sold-out label of a saree we can arrange (founder decision 2026-12-03). */
+  canArrangeLabel: string;
   lowStockLabel: string;
 }
 
@@ -49,7 +51,7 @@ interface Option {
   swatch?: string;
 }
 
-export function ShopClient({ title, products, categories, initial, outOfStockLabel, lowStockLabel }: ShopClientProps) {
+export function ShopClient({ title, products, categories, initial, outOfStockLabel, canArrangeLabel, lowStockLabel }: ShopClientProps) {
   const t = useTranslations('shop');
   const tStock = useTranslations('product.stock');
   const tLayout = useTranslations('layout.slideover');
@@ -294,7 +296,7 @@ export function ShopClient({ title, products, categories, initial, outOfStockLab
                 price={product.price}
                 stockState={product.stockState}
                 quantity={product.quantity}
-                outOfStockLabel={outOfStockLabel}
+                outOfStockLabel={product.canArrange ? canArrangeLabel : outOfStockLabel}
                 lowStockLabel={lowStockLabel}
                 formatLeft={formatLeft}
               />

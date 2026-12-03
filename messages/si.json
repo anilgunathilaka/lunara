@@ -32,7 +32,8 @@
     "stock": {
       "outOfStock": "තොග අවසන්",
       "lowStock": "අඩු තොගයක්",
-      "left": "ඉතිරි ඇත්තේ {count}යි"
+      "left": "ඉතිරි ඇත්තේ {count}යි",
+      "canArrange": "තොග නැත · සකසා දිය හැක"
     },
     "gallery": {
       "referenceFrame": "වර්ණ යොමුව",
@@ -444,7 +445,10 @@
     "outOfStockLabel": "මෙම වර්ණය තොග නොමැත.",
     "viewCart": "කරත්තය බලන්න",
     "keepShopping": "සාප්පු කිරීම දිගටම කරගෙන යන්න",
-    "reviewsHeadingSummary": "සමාලෝචන ({count}) · 5 න් {average}"
+    "reviewsHeadingSummary": "සමාලෝචන ({count}) · 5 න් {average}",
+    "canArrange": "විකිණී අවසන් — නමුත් මෙම සාරිය ඔබට සකසා දීමට අපට හැකි විය හැකියි. අපට පණිවිඩයක් එවන්න, අපි පරීක්ෂා කර පිළිතුරු දෙන්නම්.",
+    "canArrangeAction": "WhatsApp හරහා අපෙන් අසන්න",
+    "canArrangeMessage": "ආයුබෝවන් Lunara, මට {code} සාරිය අවශ්‍යයි. එය විකිණී අවසන් ලෙස පෙන්වයි — එය සකසා දිය හැකිද?"
   },
   "jacketPage": {
     "title": "ජැකට් රෙදි",
@@ -1087,7 +1091,8 @@
       "priceParts": "සාරිය {saree} + ජැකට් {jacket}",
       "jacketPhotoTooBig": "මෙම ඡායාරූපය 12 MB ට වඩා විශාලයි. කුඩා එකක් තෝරන්න.",
       "jacketPhotoUnreadable": "මෙම ඡායාරූපය විවෘත කළ නොහැක. JPEG, PNG හෝ WebP භාවිත කරන්න (iPhone HEIC: මුලින් JPEG ලෙස save කරන්න).",
-      "jacketPhotoWorking": "මොහොතක් රැඳී සිටින්න: ඡායාරූපය තවම load වෙමින් පවතී."
+      "jacketPhotoWorking": "මොහොතක් රැඳී සිටින්න: ඡායාරූපය තවම load වෙමින් පවතී.",
+      "canArrange": "විකිණී අවසන් වූ විට සකසා දිය හැක (shop එකේ WhatsApp ඉල්ලීමක් පෙන්වයි)"
     },
     "costs": {
       "legend": "එක් කැබැල්ලක පිරිවැය (staff පමණි)",

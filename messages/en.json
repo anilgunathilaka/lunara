@@ -32,7 +32,8 @@
     "stock": {
       "outOfStock": "Out of stock",
       "lowStock": "Low stock",
-      "left": "{count} left"
+      "left": "{count} left",
+      "canArrange": "Out of stock · Can be arranged"
     },
     "gallery": {
       "referenceFrame": "Colour reference",
@@ -444,7 +445,10 @@
     "outOfStockLabel": "This colourway is out of stock.",
     "viewCart": "View cart",
     "keepShopping": "Keep shopping",
-    "reviewsHeadingSummary": "Reviews ({count}) · {average} out of 5"
+    "reviewsHeadingSummary": "Reviews ({count}) · {average} out of 5",
+    "canArrange": "Sold out — but we may be able to arrange this saree for you. Message us and we will check and reply.",
+    "canArrangeAction": "Ask us on WhatsApp",
+    "canArrangeMessage": "Hello Lunara, I would like saree {code}. It shows as sold out — can you arrange it?"
   },
   "jacketPage": {
     "title": "Jacket Material",
@@ -1087,7 +1091,8 @@
       "priceParts": "saree {saree} + jacket {jacket}",
       "jacketPhotoTooBig": "This photo is larger than 12 MB. Choose a smaller one.",
       "jacketPhotoUnreadable": "This photo can’t be opened. Use a JPEG, PNG or WebP (iPhone HEIC photos: save as JPEG first).",
-      "jacketPhotoWorking": "Wait a moment: the photo is still loading."
+      "jacketPhotoWorking": "Wait a moment: the photo is still loading.",
+      "canArrange": "Can arrange when sold out (shows a WhatsApp request on the shop)"
     },
     "costs": {
       "legend": "Cost per piece (staff only)",
