@@ -1,5 +1,6 @@
 import 'server-only';
 import { connection } from 'next/server';
+import { cachedRead } from '@/lib/catalogue/cache';
 import type { OrderStatus } from '@prisma/client';
 import { mediaUrl } from '@/lib/media/photos';
 import { getPrisma } from '@/lib/prisma';
@@ -112,9 +113,7 @@ export interface ReviewSummary {
 }
 
 /** Published reviews of one curated listing, newest first, with the summary over all of them. */
-export async function listingReviews(listingId: string, take = 20): Promise<{ reviews: PublicReview[]; summary: ReviewSummary }> {
-  // First: marks the page per-request, so `next build` never needs a database (CI has none).
-  await connection();
+async function readListingReviews(listingId: string, take: number): Promise<{ reviews: PublicReview[]; summary: ReviewSummary }> {
   const prisma = getPrisma();
   const where = { listingId, status: 'published' as const };
   const [rows, agg, byRating] = await Promise.all([
@@ -134,16 +133,14 @@ export async function listingReviews(listingId: string, take = 20): Promise<{ re
 }
 
 /** Count and average over every published review, for the home hero. */
-export async function siteReviewSummary(): Promise<ReviewSummary> {
-  await connection();
+async function readSiteReviewSummary(): Promise<ReviewSummary> {
   const agg = await getPrisma().review.aggregate({ where: { status: 'published' }, _count: { _all: true }, _avg: { rating: true } });
   const average = agg._avg.rating;
   return { count: agg._count._all, average: average === null ? null : Math.round(average * 10) / 10 };
 }
 
 /** Latest published reviews for the home page, photo reviews first. Never filtered by rating. */
-export async function latestReviews(take = 3): Promise<PublicReview[]> {
-  await connection();
+async function readLatestReviews(take: number): Promise<PublicReview[]> {
   const prisma = getPrisma();
   const withPhotos = await prisma.review.findMany({
     where: { status: 'published', NOT: { photos: { isEmpty: true } } },
@@ -159,4 +156,35 @@ export async function latestReviews(take = 3): Promise<PublicReview[]> {
     select: publicSelect,
   });
   return [...withPhotos, ...rest].map(toPublic);
+}
+
+// ── Public reads: per request (connection()), from the catalogue cache ─────
+// The cache stores JSON, so dates come back as strings and are revived here.
+
+function revive(review: PublicReview): PublicReview {
+  return { ...review, createdAt: new Date(review.createdAt), respondedAt: review.respondedAt ? new Date(review.respondedAt) : null };
+}
+
+const listingReviewsCache = cachedRead('listingReviews', readListingReviews);
+const siteSummaryCache = cachedRead('siteReviewSummary', readSiteReviewSummary);
+const latestReviewsCache = cachedRead('latestReviews', readLatestReviews);
+
+/** Published reviews of one curated listing, newest first, with the summary over all of them. */
+export async function listingReviews(listingId: string, take = 20): Promise<{ reviews: PublicReview[]; summary: ReviewSummary }> {
+  // First: marks the page per-request, so `next build` never needs a database (CI has none).
+  await connection();
+  const result = await listingReviewsCache(listingId, take);
+  return { ...result, reviews: result.reviews.map(revive) };
+}
+
+/** Count and average over every published review, for the home hero. */
+export async function siteReviewSummary(): Promise<ReviewSummary> {
+  await connection();
+  return siteSummaryCache();
+}
+
+/** Latest published reviews for the home page, photo reviews first. Never filtered by rating. */
+export async function latestReviews(take = 3): Promise<PublicReview[]> {
+  await connection();
+  return (await latestReviewsCache(take)).map(revive);
 }

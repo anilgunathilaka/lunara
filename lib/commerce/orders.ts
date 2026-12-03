@@ -2,6 +2,7 @@ import 'server-only';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { getPrisma } from '@/lib/prisma';
+import { refreshCatalogue } from '@/lib/catalogue/cache';
 import { moveStock } from '@/lib/stock/movements';
 import { normaliseSriLankanMobile, type PlaceOrderInput } from './cart-ref';
 import { composeNotifications, siteUrl } from '@/lib/notifications/compose';
@@ -140,11 +141,15 @@ export async function placeOrder(input: PlaceOrderInput, userId: string | null =
         const confirmationLink = `${siteUrl()}/${input.locale}/checkout/confirmed?order=${number}&t=${encodeURIComponent(token)}`;
         await tx.notification.createMany({ data: composeNotifications('placed', order, { confirmationLink }) });
       });
+      // Stock went down: customer pages must show it (docs/4-architecture.md §3.3).
+      refreshCatalogue();
       deliverSoon();
       return { ok: true, number, token };
     } catch (error) {
       if (error instanceof StockShortError) {
-        // Someone else took the last unit between quote and placement.
+        // Someone else took the last unit between quote and placement; the
+        // pages may still show it in stock, so refresh them.
+        refreshCatalogue();
         const fresh = await buildQuote(prisma, { lines: input.lines, district: details.district, paymentMethod });
         return { ok: false, reason: 'unavailable', quote: fresh.quote };
       }

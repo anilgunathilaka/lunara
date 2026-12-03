@@ -1,4 +1,5 @@
 import 'server-only';
+import { cachedRead } from '@/lib/catalogue/cache';
 import { z } from 'zod';
 import { getTranslations } from 'next-intl/server';
 import { getPrisma } from '@/lib/prisma';
@@ -66,6 +67,8 @@ export async function readBanners(): Promise<StoredBanner[]> {
   return (row && parseBanners(row.value)) ?? (await originalBanners());
 }
 
+const cachedBanners = cachedRead('heroBanners', readBanners);
+
 export interface HeroBannerView {
   src: string;
   /** Phone image; without one, phones crop the desktop image around `focus`. */
@@ -77,7 +80,8 @@ export interface HeroBannerView {
 
 /** For the home page: URLs and alt text in the page's language. Never throws. */
 export async function heroBannersFor(locale: string): Promise<HeroBannerView[]> {
-  const list = await readBanners().catch(() => originalBanners());
+  // The home page reads them through the catalogue cache (docs/4-architecture.md §3.3); the admin reads them live.
+  const list = await cachedBanners().catch(() => originalBanners());
   const lang = locale === 'si' || locale === 'ta' ? locale : 'en';
   return list.map((b) => ({
     src: mediaUrl(b.desktop),

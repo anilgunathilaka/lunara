@@ -1,4 +1,5 @@
 import 'server-only';
+import { cachedRead } from '@/lib/catalogue/cache';
 import { getPrisma } from '@/lib/prisma';
 
 /**
@@ -14,6 +15,9 @@ export async function getHomeTopSellVisible(): Promise<boolean> {
   const row = await getPrisma().siteSetting.findUnique({ where: { key: SETTING_KEYS.homeTopSellVisible } });
   return row ? row.value !== false : true;
 }
+
+/** The same, through the catalogue cache, for the home page only (docs/4-architecture.md §3.3). */
+export const getHomeTopSellVisibleCached = cachedRead('homeTopSellVisible', getHomeTopSellVisible);
 
 /** Where returns go, printed on delivery slips (founder decision 2026-11-30). Edited on the slip page. */
 export const RETURN_ADDRESS_KEY = 'slip.returnAddress';

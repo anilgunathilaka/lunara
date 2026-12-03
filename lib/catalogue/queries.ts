@@ -1,5 +1,6 @@
 import 'server-only';
 import { connection } from 'next/server';
+import { cachedRead } from './cache';
 import type { Prisma } from '@prisma/client';
 import { mediaUrl, mediaUrlOr } from '@/lib/media/photos';
 import { getPrisma } from '@/lib/prisma';
@@ -23,6 +24,8 @@ import {
  * Catalogue reads (docs/4-architecture.md §3.3). Every function:
  * - calls connection(), so pages using it render per request and price and
  *   stock are never baked into a build;
+ * - is served from the catalogue cache (lib/catalogue/cache.ts), which every
+ *   catalogue write clears; checkout never reads through here;
  * - loads its data in ONE SQL query (relationLoadStrategy: 'join');
  * - resolves price through lib/pricing/resolve and stock through
  *   lib/stock/state, the single sources for both.
@@ -80,12 +83,11 @@ function toProduct(row: ListingRow): CatalogueProduct {
   };
 }
 
-export async function getCuratedListings(
+async function readGetCuratedListings(
   options: { featuredOnly?: boolean; topSellersOnly?: boolean; limit?: number } = {},
 ): Promise<
   CatalogueProduct[]
 > {
-  await connection();
   const rows = await getPrisma().curatedListing.findMany({
     relationLoadStrategy: 'join',
     where: {
@@ -101,9 +103,8 @@ export async function getCuratedListings(
 }
 
 /** Sarees on sale among these ids, in the order given (favourites, founder decision 2026-11-24). */
-export async function getCuratedListingsByIds(ids: string[]): Promise<CatalogueProduct[]> {
+async function readGetCuratedListingsByIds(ids: string[]): Promise<CatalogueProduct[]> {
   if (ids.length === 0) return [];
-  await connection();
   const rows = await getPrisma().curatedListing.findMany({
     relationLoadStrategy: 'join',
     where: { ...activeListing, id: { in: ids } },
@@ -113,8 +114,7 @@ export async function getCuratedListingsByIds(ids: string[]): Promise<CatalogueP
   return ids.map((id) => byId.get(id)).filter((p): p is CatalogueProduct => p !== undefined);
 }
 
-export async function getCuratedListing(id: string): Promise<CatalogueProduct | null> {
-  await connection();
+async function readGetCuratedListing(id: string): Promise<CatalogueProduct | null> {
   const row = await getPrisma().curatedListing.findFirst({
     relationLoadStrategy: 'join',
     where: { ...activeListing, id },
@@ -124,8 +124,7 @@ export async function getCuratedListing(id: string): Promise<CatalogueProduct | 
 }
 
 /** Saree categories on sale, in the admin's order (PRD v4.0). The table keeps its old name, cotton_material. */
-export async function getSareeCategories(): Promise<SareeCategory[]> {
-  await connection();
+async function readGetSareeCategories(): Promise<SareeCategory[]> {
   return getPrisma().cottonMaterial.findMany({
     where: { active: true },
     orderBy: [{ sortOrder: 'asc' }, { id: 'asc' }],
@@ -159,8 +158,7 @@ function toJacket(row: JacketRow): JacketProduct {
 export const activeJacket = { active: true, material: { active: true } } satisfies Prisma.JacketColourwayWhereInput;
 const jacketOrder = [{ material: { sortOrder: 'asc' } }, { id: 'asc' }] satisfies Prisma.JacketColourwayOrderByWithRelationInput[];
 
-export async function getStandaloneJackets(): Promise<JacketProduct[]> {
-  await connection();
+async function readGetStandaloneJackets(): Promise<JacketProduct[]> {
   const rows = await getPrisma().jacketColourway.findMany({
     relationLoadStrategy: 'join',
     where: activeJacket,
@@ -170,8 +168,7 @@ export async function getStandaloneJackets(): Promise<JacketProduct[]> {
   return rows.map(toJacket);
 }
 
-export async function getStandaloneJacket(id: string): Promise<JacketProductDetail | null> {
-  await connection();
+async function readGetStandaloneJacket(id: string): Promise<JacketProductDetail | null> {
   const row = await getPrisma().jacketColourway.findFirst({
     relationLoadStrategy: 'join',
     where: { ...activeJacket, id },
@@ -193,8 +190,7 @@ export async function getStandaloneJacket(id: string): Promise<JacketProductDeta
  * looks prices up (§7.1). Small by construction: designs × 2 materials ×
  * jacket colourways.
  */
-export async function getConfiguratorCatalogue(): Promise<ConfiguratorCatalogue> {
-  await connection();
+async function readGetConfiguratorCatalogue(): Promise<ConfiguratorCatalogue> {
   const prisma = getPrisma();
   const [designRows, jacketRows, colourwayRows, materialRows] = await Promise.all([
     prisma.sareeDesign.findMany({
@@ -274,4 +270,54 @@ export async function getConfiguratorCatalogue(): Promise<ConfiguratorCatalogue>
   };
 
   return { designs, jackets, colours, colourways, materialTextures: { plain: texture('plain'), super: texture('super') }, quotes, materialDeltas };
+}
+
+// ── Public reads: per request (connection()), from the catalogue cache ─────
+
+const listingsCache = cachedRead('listings', readGetCuratedListings);
+const listingsByIdsCache = cachedRead('listingsByIds', readGetCuratedListingsByIds);
+const listingCache = cachedRead('listing', readGetCuratedListing);
+const categoriesCache = cachedRead('categories', readGetSareeCategories);
+const jacketsCache = cachedRead('jackets', readGetStandaloneJackets);
+const jacketCache = cachedRead('jacket', readGetStandaloneJacket);
+const configuratorCache = cachedRead('configurator', readGetConfiguratorCatalogue);
+
+export async function getCuratedListings(
+  options: { featuredOnly?: boolean; topSellersOnly?: boolean; limit?: number } = {},
+): Promise<CatalogueProduct[]> {
+  await connection();
+  return listingsCache(options);
+}
+
+/** Sarees on sale among these ids, in the order given (favourites, founder decision 2026-11-24). */
+export async function getCuratedListingsByIds(ids: string[]): Promise<CatalogueProduct[]> {
+  if (ids.length === 0) return [];
+  await connection();
+  return listingsByIdsCache(ids);
+}
+
+export async function getCuratedListing(id: string): Promise<CatalogueProduct | null> {
+  await connection();
+  return listingCache(id);
+}
+
+/** Saree categories on sale, in the admin's order (PRD v4.0). */
+export async function getSareeCategories(): Promise<SareeCategory[]> {
+  await connection();
+  return categoriesCache();
+}
+
+export async function getStandaloneJackets(): Promise<JacketProduct[]> {
+  await connection();
+  return jacketsCache();
+}
+
+export async function getStandaloneJacket(id: string): Promise<JacketProductDetail | null> {
+  await connection();
+  return jacketCache(id);
+}
+
+export async function getConfiguratorCatalogue(): Promise<ConfiguratorCatalogue> {
+  await connection();
+  return configuratorCache();
 }
