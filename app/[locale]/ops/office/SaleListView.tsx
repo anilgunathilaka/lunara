@@ -21,7 +21,7 @@ export async function SaleListView({ params, searchParams, channel }: { params: 
 
   return (
     <div className="flex flex-col gap-4">
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
       <div className="ops-inline-form">
         <Link href={`${base}/new`} className="btn focus-ring btn-primary btn-sm">
           {facebook ? t('newFacebookSale') : t('newSale')}

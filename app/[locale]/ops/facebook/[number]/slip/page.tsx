@@ -9,7 +9,7 @@ import { formatPriceLKR } from '@/lib/pricing/format';
 import { getReturnAddress } from '@/lib/site/settings';
 import { returnAddressAction } from '@/lib/ops/home-actions';
 import { Button } from '@/components/primitives/Button';
-import { OpsFlash, type OpsSearchParams } from '../../../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../../../shared';
 import { PrintButton } from './PrintButton';
 
 // English only on paper (founder decision 2026-12-01).
@@ -49,7 +49,7 @@ export default async function OpsFacebookSlipPage({ params, searchParams }: { pa
         <PrintButton label={t('slipPrint')} />
       </div>
       <div className="ops-slip-actions">
-        <OpsFlash searchParams={query} />
+        <OpsFlash searchParams={query} popup />
       </div>
 
       <article className="ops-slip" aria-label={t('slipTitle')}>
@@ -116,6 +116,7 @@ export default async function OpsFacebookSlipPage({ params, searchParams }: { pa
       <details className="ops-slip-actions" open={!from.address}>
         <summary className="text-link">{t('slipReturnEdit')}</summary>
         <form action={returnAddressAction} className="ops-form">
+          <SavingPopup />
           <input type="hidden" name="locale" value={locale} />
           <input type="hidden" name="number" value={sale.number} />
           <p className="field-message">{t('slipReturnNote')}</p>

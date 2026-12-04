@@ -9,7 +9,7 @@ import { officeSaleDetail } from '@/lib/ops/office';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatDate, formatDateTime } from '@/lib/format/date';
 import { formatPriceLKR } from '@/lib/pricing/format';
-import { OpsFlash, type OpsSearchParams } from '../../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../../shared';
 import { stateClass } from '../shared';
 import { InstalmentRows } from '../new/InstalmentRows';
 import { PlanTotals } from '../new/PlanTotals';
@@ -47,7 +47,7 @@ export async function SaleView({ params, searchParams, channel }: { params: Prom
         {formatDate(sale.soldOn, locale)} ·{' '}
         {t('soldBy', { who: sale.soldBy })}
       </p>
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
 
       <dl className="ops-cost-summary">
         <div>
@@ -139,6 +139,7 @@ export async function SaleView({ params, searchParams, channel }: { params: Prom
             <details>
               <summary className="text-link">{t('editDelivery')}</summary>
               <form action={updateDeliveryAction} className="ops-form">
+                <SavingPopup />
                 {hidden}
                 <label className="field-label" htmlFor="deliveryAddress">
                   {t('deliveryAddress')}
@@ -259,6 +260,7 @@ export async function SaleView({ params, searchParams, channel }: { params: Prom
 
       {active && balance.outstanding > 0 && (
         <form id="record-payment" action={recordPaymentAction} className="ops-form ops-anchor">
+          <SavingPopup />
           {hidden}
           <fieldset>
             <legend>{t('recordPayment')}</legend>
@@ -357,6 +359,7 @@ export async function SaleView({ params, searchParams, channel }: { params: Prom
                     <td>
                       {!p.voidedAt && (
                         <form action={voidPaymentAction} className="ops-inline-form">
+                          <SavingPopup />
                           {hidden}
                           <input type="hidden" name="paymentId" value={p.id} />
                           <input name="reason" className="input" required minLength={2} maxLength={300} aria-label={t('voidReason')} placeholder={t('voidReason')} />
@@ -376,6 +379,7 @@ export async function SaleView({ params, searchParams, channel }: { params: Prom
 
       {active && (
         <form id="change-plan" action={updatePlanAction} className="ops-form ops-anchor">
+          <SavingPopup />
           {hidden}
           <fieldset>
             <legend>{t('changePlan')}</legend>
@@ -420,6 +424,7 @@ export async function SaleView({ params, searchParams, channel }: { params: Prom
 
       {active && (
         <form action={cancelOfficeSaleAction} className="ops-form">
+          <SavingPopup />
           {hidden}
           <fieldset className="ops-danger-zone">
             <legend>{t('cancelSale')}</legend>
