@@ -30,7 +30,7 @@ export async function CustomersView({ params, searchParams, channel }: { params:
         ← {facebook ? t('backFacebook') : t('back')}
       </Link>
       <h2 className="checkout-step-title">{t('customers')}</h2>
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
       {offices.length > 0 && (
         <form method="get" className="ops-inline-form" role="search" aria-label={t('officeFilter')}>
           <label className="field-label" htmlFor="office-filter">

@@ -7,7 +7,7 @@ import { createOfficeSaleAction } from '@/lib/ops/office-actions';
 import { officeItemOptions, officeNames } from '@/lib/ops/office';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatPriceLKR } from '@/lib/pricing/format';
-import { OpsFlash, type OpsSearchParams } from '../../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../../shared';
 import { ItemRows, type ItemOption } from './ItemRows';
 import { InstalmentRows } from './InstalmentRows';
 import { PlanTotals } from './PlanTotals';
@@ -44,9 +44,10 @@ export async function NewSaleView({ params, searchParams, channel }: { params: P
         ← {facebook ? t('backFacebook') : t('back')}
       </Link>
       <h2 className="checkout-step-title">{facebook ? t('newFacebookSale') : t('newSale')}</h2>
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
 
       <form action={createOfficeSaleAction} className="ops-form">
+        <SavingPopup />
         <input type="hidden" name="locale" value={locale} />
 
         {/* Which section the sale belongs to (founder decision 2026-11-30: Facebook sales fully apart). */}

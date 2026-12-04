@@ -7,7 +7,7 @@ import { officeCustomerDetail, officeNames } from '@/lib/ops/office';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatDate } from '@/lib/format/date';
 import { formatPriceLKR } from '@/lib/pricing/format';
-import { OpsFlash, type OpsSearchParams } from '../../../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../../../shared';
 import { SECTION_BASE, type SaleChannel } from '@/lib/office/channels';
 import { DeleteCustomerButton } from '../DeleteCustomerButton';
 
@@ -42,7 +42,7 @@ export async function CustomerView({ params, searchParams, channel }: { params: 
           )}
         </p>
       )}
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
 
       <dl className="ops-cost-summary">
         <div>
@@ -114,6 +114,7 @@ export async function CustomerView({ params, searchParams, channel }: { params: 
       </section>
 
       <form id="customer-details" action={updateOfficeCustomerAction} className="ops-form">
+        <SavingPopup />
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="id" value={customer.id} />
         <input type="hidden" name="channel" value={channel} />
