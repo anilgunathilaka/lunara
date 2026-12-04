@@ -4,7 +4,7 @@ import { galleryPhotoAction } from '@/lib/ops/actions';
 import { photoRows } from '@/lib/ops/queries';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { MAX_GALLERY_PHOTOS } from '@/lib/media/photos';
-import { OpsFlash, type OpsSearchParams } from '../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../shared';
 import { PhotoUpload } from './PhotoUpload';
 
 /**
@@ -34,7 +34,7 @@ export default async function OpsPhotosPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
       <p className="field-message" style={{ maxWidth: '68ch' }}>
         {t('intro', { max: MAX_GALLERY_PHOTOS })}
       </p>
@@ -64,6 +64,7 @@ export default async function OpsPhotosPage({
                           <span className="field-message">{t('cover')}</span>
                         ) : (
                           <form action={galleryPhotoAction}>
+                            <SavingPopup />
                             <input type="hidden" name="locale" value={locale} />
                             <input type="hidden" name="id" value={row.id} />
                             <input type="hidden" name="key" value={photo.key} />
@@ -74,6 +75,7 @@ export default async function OpsPhotosPage({
                           </form>
                         )}
                         <form action={galleryPhotoAction}>
+                          <SavingPopup />
                           <input type="hidden" name="locale" value={locale} />
                           <input type="hidden" name="id" value={row.id} />
                           <input type="hidden" name="key" value={photo.key} />

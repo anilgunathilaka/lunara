@@ -5,7 +5,7 @@ import { requireStaffPage } from '@/lib/ops/staff';
 import { createBannerAction, moveBannerAction, updateBannerAction } from '@/lib/ops/banner-actions';
 import { MAX_HERO_BANNERS, readBanners, type StoredBanner } from '@/lib/home/banners';
 import { mediaUrl } from '@/lib/media/photos';
-import { OpsFlash, type OpsSearchParams } from '../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../shared';
 import { DeleteBannerButton } from './DeleteBannerButton';
 
 type T = Awaited<ReturnType<typeof getTranslations<'ops.banners'>>>;
@@ -92,7 +92,7 @@ export default async function OpsBannersPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
       <p className="field-message" style={{ maxWidth: '68ch' }}>
         {t('intro')}
       </p>
@@ -113,6 +113,7 @@ export default async function OpsBannersPage({
                 <div className="ops-banner-head">
                   <span className="ops-order-number">{i + 1}</span>
                   <form action={moveBannerAction}>
+                    <SavingPopup />
                     <input type="hidden" name="locale" value={locale} />
                     <input type="hidden" name="id" value={banner.id} />
                     <input type="hidden" name="direction" value="up" />
@@ -121,6 +122,7 @@ export default async function OpsBannersPage({
                     </Button>
                   </form>
                   <form action={moveBannerAction}>
+                    <SavingPopup />
                     <input type="hidden" name="locale" value={locale} />
                     <input type="hidden" name="id" value={banner.id} />
                     <input type="hidden" name="direction" value="down" />
@@ -162,6 +164,7 @@ export default async function OpsBannersPage({
                 <details className="ops-banner-edit">
                   <summary className="text-link">{t('edit')}</summary>
                   <form action={updateBannerAction} className="ops-form">
+                    <SavingPopup />
                     <input type="hidden" name="locale" value={locale} />
                     <input type="hidden" name="id" value={banner.id} />
                     <BannerFields t={t} banner={banner} prefix={banner.id} />
@@ -194,6 +197,7 @@ export default async function OpsBannersPage({
           <p className="field-message">{t('full', { max: MAX_HERO_BANNERS })}</p>
         ) : (
           <form action={createBannerAction} className="ops-form">
+            <SavingPopup />
             <input type="hidden" name="locale" value={locale} />
             <fieldset>
               <legend>{t('images')}</legend>

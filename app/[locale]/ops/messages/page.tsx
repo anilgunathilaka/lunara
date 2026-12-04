@@ -4,7 +4,7 @@ import { Button } from '@/components/primitives/Button';
 import { markNotificationSentAction } from '@/lib/ops/actions';
 import { messageQueue } from '@/lib/ops/queries';
 import { requireStaffPage } from '@/lib/ops/staff';
-import { OpsFlash, formatDateTime, type OpsSearchParams } from '../shared';
+import { OpsFlash, SavingPopup, formatDateTime, type OpsSearchParams } from '../shared';
 
 /** wa.me wants digits only, international format. */
 function whatsappTo(phone: string, text: string): string {
@@ -38,7 +38,7 @@ export default async function OpsMessagesPage({
 
   return (
     <div className="flex flex-col gap-4" style={{ maxWidth: '720px' }}>
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
       <p className="field-message" style={{ color: 'var(--lun-ink-muted)' }}>
         {t('intro')}
       </p>
@@ -75,6 +75,7 @@ export default async function OpsMessagesPage({
                   </a>
                 )}
                 <form action={markNotificationSentAction}>
+                  <SavingPopup />
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="id" value={row.id} />
                   <Button type="submit" size="sm" variant="secondary">
