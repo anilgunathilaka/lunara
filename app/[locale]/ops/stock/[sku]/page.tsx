@@ -50,7 +50,7 @@ export default async function OpsStockHistoryPage({
           </>
         )}
       </p>
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
 
       <dl className="ops-cost-summary">
         <div>

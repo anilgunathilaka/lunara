@@ -6,6 +6,7 @@ import { paymentQueue } from '@/lib/ops/queries';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatPriceLKR } from '@/lib/pricing/format';
 import { formatAge, formatDateTime } from '../shared';
+import { SavingPopup } from '../SavingPopup';
 
 /**
  * Bank transfers awaiting payment, oldest first (docs/4-architecture.md
@@ -56,6 +57,7 @@ export default async function OpsPaymentsPage({ params }: { params: Promise<{ lo
               <td>{formatAge(order.createdAt)}</td>
               <td>
                 <form action={transitionOrderAction}>
+                  <SavingPopup />
                   <input type="hidden" name="locale" value={locale} />
                   <input type="hidden" name="number" value={order.number} />
                   <input type="hidden" name="to" value="confirmed" />

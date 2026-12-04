@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { adjustStockAction } from '@/lib/ops/actions';
+import { SavingPopup } from '../SavingPopup';
 
 interface ConfirmAdjustFormProps {
   className: string;
@@ -46,6 +47,7 @@ export function ConfirmAdjustForm({ className, itemName, quantity, labels, child
         if (!window.confirm(message)) event.preventDefault();
       }}
     >
+      <SavingPopup />
       {children}
     </form>
   );

@@ -4,6 +4,7 @@ import { COST_PARTS, marginOf, totalCost, type CostBreakdown } from '@/lib/costi
 import { saveCostAction } from '@/lib/ops/cost-actions';
 import { formatDateTime } from '@/lib/format/date';
 import { formatPriceLKR } from '@/lib/pricing/format';
+import { SavingPopup } from '../SavingPopup';
 
 type Props = {
   locale: string;
@@ -23,6 +24,7 @@ export async function CostForm({ locale, kind, id, cost, price, priceLabel }: Pr
 
   return (
     <form id="cost" action={saveCostAction} className="ops-form">
+      <SavingPopup />
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="kind" value={kind} />
       <input type="hidden" name="id" value={id} />

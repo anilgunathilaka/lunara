@@ -101,6 +101,7 @@ export default async function OpsProductsPage({
                         <span className="ops-order-number">{row.position}</span>
                         {(['up', 'down'] as const).map((direction) => (
                           <form key={direction} action={moveProductAction}>
+                            <SavingPopup />
                             <input type="hidden" name="locale" value={locale} />
                             <input type="hidden" name="id" value={row.id} />
                             <input type="hidden" name="direction" value={direction} />

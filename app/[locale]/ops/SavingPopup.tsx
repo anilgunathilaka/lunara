@@ -9,10 +9,13 @@ import { useTranslations } from 'next-intl';
  * moving progress bar covers the page (founder decision 2026-12-03), so
  * nobody clicks again or leaves mid-save. It cannot be dismissed; it closes
  * by itself when the save returns, and the outcome opens as a FlashPopup.
+ * Work that is not a form save (photo uploads) passes `open` and its own
+ * `title` instead.
  */
-export function SavingPopup() {
+export function SavingPopup({ open, title }: { open?: boolean; title?: string } = {}) {
   const t = useTranslations('ops.popup');
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const pending = open ?? status.pending;
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -26,7 +29,7 @@ export function SavingPopup() {
   return (
     <dialog ref={ref} className="ops-popup" aria-labelledby={titleId} onCancel={(event) => event.preventDefault()}>
       <p id={titleId} className="ops-popup-title" role="status">
-        {t('saving')}
+        {title ?? t('saving')}
       </p>
       <div className="ops-progress" role="progressbar" aria-labelledby={titleId}>
         <span className="ops-progress-bar" />

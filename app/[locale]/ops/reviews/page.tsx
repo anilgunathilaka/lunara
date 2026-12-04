@@ -7,7 +7,7 @@ import { opsReviews } from '@/lib/ops/queries';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { HIDE_REASONS } from '@/lib/reviews/reviews';
 import { isDistrictId } from '@/lib/commerce/delivery';
-import { OpsFlash, formatDateTime, type OpsSearchParams } from '../shared';
+import { OpsFlash, SavingPopup, formatDateTime, type OpsSearchParams } from '../shared';
 
 /**
  * Reviews for staff (docs/4-architecture.md §3.8; PRD FR-46): reply in
@@ -33,7 +33,7 @@ export default async function OpsReviewsPage({
 
   return (
     <div className="flex flex-col gap-4" style={{ maxWidth: '720px' }}>
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
       <p className="field-message">{t('intro')}</p>
       {rows.length === 0 ? (
         <p className="field-message">{t('none')}</p>
@@ -67,6 +67,7 @@ export default async function OpsReviewsPage({
               )}
 
               <form action={respondReviewAction} className="flex flex-col gap-2">
+                <SavingPopup />
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="id" value={row.id} />
                 <label htmlFor={`response-${row.id}`} className="field-label">
@@ -79,6 +80,7 @@ export default async function OpsReviewsPage({
               </form>
 
               <form action={reviewVisibilityAction} className="ops-inline-form">
+                <SavingPopup />
                 <input type="hidden" name="locale" value={locale} />
                 <input type="hidden" name="id" value={row.id} />
                 {row.status === 'published' ? (

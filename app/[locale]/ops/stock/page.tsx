@@ -6,7 +6,7 @@ import { setThresholdAction } from '@/lib/ops/actions';
 import { inventoryRows } from '@/lib/ops/inventory';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatPriceLKR } from '@/lib/pricing/format';
-import { OpsFlash, type OpsSearchParams } from '../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../shared';
 import { StockAdjustFields } from './StockAdjustFields';
 import { ConfirmAdjustForm } from './ConfirmAdjustForm';
 
@@ -40,7 +40,7 @@ export default async function OpsStockPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
       <p className="field-message" style={{ maxWidth: '68ch' }}>
         {tInv('intro')}
       </p>
@@ -155,6 +155,7 @@ export default async function OpsStockPage({
                   </td>
                   <td>
                     <form action={setThresholdAction} className="ops-inline-form">
+                      <SavingPopup />
                       <input type="hidden" name="locale" value={locale} />
                       <input type="hidden" name="sku" value={row.sku} />
                       <input
@@ -254,6 +255,7 @@ export default async function OpsStockPage({
                   </td>
                   <td>
                     <form action={setThresholdAction} className="ops-inline-form">
+                      <SavingPopup />
                       <input type="hidden" name="locale" value={locale} />
                       <input type="hidden" name="sku" value={row.sku} />
                       <input

@@ -10,7 +10,7 @@ import { getOrderDetail } from '@/lib/ops/queries';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { ALLOWED_TRANSITIONS, RESTOCK_ON_CANCEL_FROM } from '@/lib/ops/transitions';
 import { formatPriceLKR } from '@/lib/pricing/format';
-import { OpsFlash, formatDateTime, type OpsSearchParams } from '../../shared';
+import { OpsFlash, SavingPopup, formatDateTime, type OpsSearchParams } from '../../shared';
 
 /** One order: details, lines, history, and only the allowed next steps (§3.5, §7.2). */
 export default async function OpsOrderPage({
@@ -55,6 +55,7 @@ export default async function OpsOrderPage({
   function stepForm(to: (typeof nextSteps)[number], variant: 'primary' | 'secondary', key: string) {
     return (
       <form key={to} action={transitionOrderAction} className="flex flex-col gap-3">
+        <SavingPopup />
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="number" value={order!.number} />
         <input type="hidden" name="to" value={to} />
@@ -84,7 +85,7 @@ export default async function OpsOrderPage({
       <Link href={`/ops/orders/${order.number}/invoice`} className="btn focus-ring btn-secondary btn-sm" style={{ alignSelf: 'flex-start' }}>
         {tInvoice('open')}
       </Link>
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
 
       <dl className="spec-list">
         <div className="spec-row">

@@ -5,7 +5,7 @@ import { updateJacketPricesAction, updateMatrixPriceAction, updateSareePriceActi
 import { priceTables } from '@/lib/ops/queries';
 import { requireStaffPage } from '@/lib/ops/staff';
 import { formatPriceLKR } from '@/lib/pricing/format';
-import { OpsFlash, type OpsSearchParams } from '../shared';
+import { OpsFlash, SavingPopup, type OpsSearchParams } from '../shared';
 
 /**
  * Prices (docs/4-architecture.md §3.5), the one place prices change; every
@@ -34,7 +34,7 @@ export default async function OpsPricesPage({
 
   return (
     <div className="flex flex-col gap-7">
-      <OpsFlash searchParams={query} />
+      <OpsFlash searchParams={query} popup />
       <p className="ops-lead">{tPrices('howItWorks')}</p>
 
       {/* 1. Each saree's own price and what the customer pays. */}
@@ -70,6 +70,7 @@ export default async function OpsPricesPage({
                     </th>
                     <td>
                       <form action={updateSareePriceAction} className="ops-inline-form">
+                        <SavingPopup />
                         <input type="hidden" name="locale" value={locale} />
                         <input type="hidden" name="id" value={row.id} />
                         <input
@@ -121,6 +122,7 @@ export default async function OpsPricesPage({
                   <th scope="row">{jacket.name}</th>
                   <td>
                     <form action={updateJacketPricesAction} className="ops-inline-form">
+                      <SavingPopup />
                       <input type="hidden" name="locale" value={locale} />
                       <input type="hidden" name="id" value={jacket.id} />
                       <input
@@ -173,6 +175,7 @@ export default async function OpsPricesPage({
                         <td key={material.id}>
                           {cell ? (
                             <form action={updateMatrixPriceAction} className="ops-inline-form">
+                              <SavingPopup />
                               <input type="hidden" name="locale" value={locale} />
                               <input type="hidden" name="designId" value={design.id} />
                               <input type="hidden" name="materialId" value={material.id} />
